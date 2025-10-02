@@ -6,3 +6,4 @@ CS361 SEG (Software Engineering Group)
 * Brendon Wong
 * Samuel Dressel
 * Noah Gregie
+* Solomon Batenhorst
