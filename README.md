@@ -7,3 +7,4 @@ CS361 SEG (Software Engineering Group)
 * Samuel Dressel
 * Noah Gregie
 * Solomon Batenhorst
+* Abram Gallup
