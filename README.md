@@ -5,3 +5,4 @@ CS361 SEG (Software Engineering Group)
 * Ethan Short
 * Brendon Wong
 * Samuel Dressel
+* Noah Gregie
