@@ -8,4 +8,4 @@ CS361 SEG (Software Engineering Group)
 * Noah Gregie
 * Solomon Batenhorst
 * Abram Gallup
-* Gavi Fifer
+* Gavi Fifer 
