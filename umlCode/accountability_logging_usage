@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+
+actor "Research Student" as PrimaryActor
+actor "Faculty Researcher" as SecondaryActor
+actor "Lab Manager" as ThirdActor
+
+rectangle AccountabilityUsageLogging {
+    usecase "Log Data" as log
+    usecase "Store Data" as store
+    usecase "Flag Issues" as flag
+    usecase "View Dashboard" as view
+    usecase "Generate Reports" as generate
+    usecase "Edit Data" as edit
+    usecase "Verify Data" as verify
+    usecase "Export Data" as export
+    usecase "Visualize Data" as visualize
+    usecase "Manage Access" as manage
+}
+
+PrimaryActor --> log
+log --> store: <<include>>
+log <-- flag : <<extend>>
+log <-- edit : <<extend>>
+store --> verify : <<include>>
+generate <-- export : <<extend>>
+
+SecondaryActor --> view
+ThirdActor --> view
+ThirdActor --> manage
+view <-- generate : <<extend>>
+view --> visualize : <<include>>
+
+
+@enduml
