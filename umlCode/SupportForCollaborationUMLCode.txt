@@ -1,0 +1,19 @@
+@startuml
+:Research Student:-->:Faculty Researcher:
+:Research Student:-->(Look at Lab Rules)
+(Access Assets Feedback Form)..>(Look at Lab Rules):extend
+(Access Assets Feedback Form)..>(Fill Out and Submit Assets Feedback Form):include
+(Save Assets Feedback Form)..>(Fill Out and Submit Assets Feedback Form):extend
+:Research Student:-->(Access Lab Rules Feedback Form)
+(Access Lab Rules Feedback Form)..>(Fill Out and Submit Lab Rules Feedback Form):include
+(Save Lab Rules Feedback Form)..>(Fill Out and Submit Lab Rules Feedback Form):extend
+:Research Student:-->(Make Reservations)
+:Faculty Researcher:-->:Research Student:
+:Faculty Researcher:-->(Make Reservations)
+:Faculty Researcher:-->(Check Reservations)
+(Ensure Reservations Are Equitable)..>(Check Reservations):extend
+:Lab Manager:-->(Make New Lab Rules)
+(Make New Lab Rules)..>(Record New Lab Rules):include
+:Lab Manager:-->(Check Lab Rules Feedback Forms)
+(Modify Lab Rules)..>(Check Lab Rules Feedback Forms):extend
+@enduml
