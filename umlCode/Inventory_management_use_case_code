@@ -1,0 +1,32 @@
+@startuml
+title (E4-UC-04) Inventory Management Use Case Diagram
+
+actor "Lab Asset Manager" as LAM
+actor "Research Student" as RS
+actor "Faculty Researcher" as FR
+
+
+usecase "Add New Asset Record" as UC_Add
+usecase "Update Existing Asset Record" as UC_Update
+usecase "Validate Asset Data" as UC_Validate
+usecase "Submit Asset Feedback" as UC_Feedback
+usecase "Flag Asset as Out of Service" as UC_Flag
+usecase "Request Asset Record Update" as UC_Request
+usecase "Receive Reservation Alerts" as UC_Alerts
+usecase "Notify Lab Asset Manager" as UC_Notify
+
+    LAM --> UC_Add
+    LAM --> UC_Update
+    LAM --> UC_Alerts
+    RS --> UC_Feedback
+    RS --> UC_Alerts
+    FR --> UC_Request
+
+UC_Add --> UC_Validate : <<include>>
+UC_Update --> UC_Validate : <<include>>
+UC_Request --> UC_Notify : <<include>>
+UC_Feedback --> UC_Flag : <<extend>>
+
+
+
+@enduml
