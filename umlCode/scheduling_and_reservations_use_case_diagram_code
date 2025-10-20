@@ -1,5 +1,5 @@
 @startuml
-title Scheduling and Registration | Use Case Diagram
+title Scheduling and Reservations | Use Case Diagram
 
 ' actors
 actor "Lab Manager" as AC_LM
@@ -7,13 +7,13 @@ actor "Research Student" as AC_RS
 actor "Faculty Researcher" as AC_FR
 
 ' system boundary
-rectangle "Scheduling and Registration" {
+rectangle "Scheduling and Reservations" {
 
     ' Use cases
     usecase "Manage Lab" as UC_ML
     usecase "Manage Equipment Requests" as UC_MER
     usecase "Manage Policy Settings" as UC_MPS
-    usecase "Book Equipment Time Slots" as UC_BETS
+    usecase "Reserve Equipment Time Slots" as UC_RETS
     usecase "View Equipment Time Slots" as UC_VETS
     usecase "Recieve Time Slot Reminders" as UC_RTSR
     usecase "Manage Permissions" as UC_MP
@@ -30,7 +30,7 @@ AC_RS --> UC_RTSR
 AC_FR --> UC_MP
 
 ' Relationships between use cases
-UC_BETS --> UC_VETS : <<extend>>
+UC_RETS --> UC_VETS : <<extend>>
 UC_ML --> UC_MER : <<include>>
 UC_ML --> UC_MPS : <<include>>
 
