@@ -1,0 +1,44 @@
+@startuml
+title Centralized Resource Tracking - Use Case Diagram
+
+' actors
+actor "Lab Asset Manager" as LabManager
+actor "Research Student" as Student
+actor "Faculty Researcher" as Faculty
+
+' system boundary
+rectangle "Lab Asset Management System" {
+
+    ' Use cases for Lab Asset Manager
+    usecase "Run Inventory Checks" as UC1
+    usecase "Reconcile System Data with Physical Assets" as UC2
+    usecase "Flag Assets as Out of Service" as UC3
+
+    ' Use cases for Research Student
+    usecase "Browse Available Assets" as UC4
+    usecase "View Asset Availability" as UC5
+
+    ' Use cases for Faculty Researcher
+    usecase "Search for Lab Assets" as UC6
+    usecase "View Asset Metadata" as UC7
+
+}
+
+' Connect actors to their use cases
+LabManager --> UC1
+LabManager --> UC2
+LabManager --> UC3
+
+Student --> UC4
+Student --> UC5
+
+Faculty --> UC6
+Faculty --> UC7
+
+' Optional: relationships between use cases
+UC1 --> UC2 : include
+UC2 --> UC3 : include
+UC6 --> UC7 : include
+
+@enduml
+
