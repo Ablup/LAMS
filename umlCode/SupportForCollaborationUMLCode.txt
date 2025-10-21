@@ -1,4 +1,5 @@
 @startuml
+title Support For Collaboration
 :Research Student:-->:Faculty Researcher:
 :Research Student:-->(Look at Lab Rules)
 (Access Assets Feedback Form)..>(Look at Lab Rules):extend
@@ -17,3 +18,4 @@
 :Lab Manager:-->(Check Lab Rules Feedback Forms)
 (Modify Lab Rules)..>(Check Lab Rules Feedback Forms):extend
 @enduml
+
