@@ -1,0 +1,15 @@
+@startuml
+title Reservation Class Diagram
+
+class Reservation {
+    - assets: List<Asset>
+    - alerts: List<Alert>
+}
+
+class Asset
+class Alert
+
+Reservation "*" --> "0..n" Asset : contains
+Reservation "*" -> "0..n" Alert : triggers
+
+@enduml
