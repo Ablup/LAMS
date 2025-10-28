@@ -25,7 +25,7 @@ This diagram shows the primary classes in our system and the **association** rel
 
 ## Traceability Matrix (Class ↔ Story Links)
 
-This table provides traceability by mapping each system class to the user stories it is responsible for implementing. This fulfills the "Class -> User Story" mapping requirement.
+This table provides traceability by mapping each system class to the user stories it is responsible for implementing.
 
 | Class | Supported User Stories (from CP-3) |
 | :--- | :--- |
@@ -34,5 +34,3 @@ This table provides traceability by mapping each system class to the user storie
 | **Asset** | E3-UR-01, E3-UR-02, E3-UR-03, E4-UR-01 |
 | **Log** | E5-UR-01, E5-UR-02, E1-UR-03 |
 | **Alert** | E6-UR-01, E6-UR-02, E6-UR-03 |
-
-*(Note: The user stories listed for `Asset`, `Log`, and `Alert` are examples; you should fill in the actual user stories your team assigned to them.)*
