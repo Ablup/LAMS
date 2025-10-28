@@ -63,9 +63,10 @@ public:
     std::string getName() const;
     std::string getStatus() const;
     std::string getLocation() const;
-    std::string getLastMaintenance() const;
+    
 
 };
+
 
 
 
