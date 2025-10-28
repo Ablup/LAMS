@@ -1,0 +1,87 @@
+@startuml
+class User {
+  - user_id : string
+  - username : string
+  - password_hash : string
+  - email : string
+  - role : string
+  - permissions : list<string>
+  - completed_forms : list<string>
+  - user_alerts : list<Alert*>
+
+  + login(username : string, password : string) : bool
+  + logout() : void
+  + check_permission(permission_required : string) : bool
+  + update_profile(new_email : string, new_password : string) : bool
+  + add_reservation(new_reservation : Reservation*) : void
+  + cancel_reservation(reservation_to_cancel : Reservation*) : bool
+  + get_reservations() : list<Reservation*>
+  + add_alert(new_alert : Alert*) : void
+  + get_alerts() : list<Alert*>
+  + mark_form_complete(form_id : string) : void
+  + get_username() : string
+  + get_role() : string
+}
+
+class Reservation {
+  - reservation_maker : string
+  - time_start : string
+  - time_end : string
+  - booked_assets : list<Asset*>
+  - place : string
+  - alerts : list<Alert*>
+
+  + make_reservation(reservation_maker : User*) : string
+  + set_reminder(current_user : User*) : list<Alert*>
+}
+
+class Asset {
+  - asset_id : string
+  - name : string
+  - type : string
+  - status : string
+  - location : string
+
+  + get_asset_info() : string
+  + update_status(new_status : string) : void
+  + is_available() : bool
+  + get_asset_id() : string
+  + get_name() : string
+  + get_status() : string
+  + get_location() : string
+}
+
+class Log {
+  - log_id : string
+  - timestamp : string
+  - user_id : string
+  - event_description : string
+
+  + init_log(log_id : string, timestamp : string, user_id : string, event_description : string) : void
+  + get_log_id() : string
+  + get_timestamp() : string
+  + get_user_id() : string
+  + get_event_description() : string
+  + get_log_all() : string
+}
+
+class Alert {
+  - alert_id : int
+  + title : string
+  + message : string
+  + alert_type : string
+
+  + send_alert() : void
+  + mark_as_read() : void
+  + dismiss() : void
+  + to_string() : string
+}
+
+User "1" -- "0..*" Reservation : manages
+User "1" -- "0..*" Alert : receives
+Reservation "1" -- "0..*" Asset : books
+Reservation "1" -- "0..*" Alert : creates
+Asset "0..*" -- "0..*" Log : recorded_in
+Log "0..*" -- "1" User : references
+Alert "0..*" -- "1" User : notifies
+@enduml
