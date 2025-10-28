@@ -27,7 +27,7 @@ This diagram shows the primary classes in our system and the **association** rel
 
 This table provides traceability by mapping each system class to the user stories it is responsible for implementing.
 
-| Class | Supported User Stories (from CP-3) |
+| Class | Supported User Stories|
 | :--- | :--- |
 | **User** | E1-UR-02, E2-UR-01, E2-UR-02, E2-UR-03, E6-UR-02, E6-UR-03 |
 | **Reservation** | E1-UR-02, E2-UR-02, E2-UR-03, E6-UR-02, E6-UR-03 |
