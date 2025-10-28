@@ -16,10 +16,10 @@
 
 This diagram shows the primary classes in our system and the **association** relationships between them.
 
-* **Source File:** [ClassDiagram.puml](./ClassDiagram.puml)
-* **Rendered Image:** [ClassDiagram.png](./ClassDiagram.png)
+* **Source File:** [ClassDiagram.puml](./desgin/ClassDiagram.puml)
+* **Rendered Image:** [ClassDiagram.png](./design/ClassDiagram.png)
 
-![System Class Diagram](./ClassDiagram.png)
+![System Class Diagram](./desgin/ClassDiagram.png)
 
 ---
 
