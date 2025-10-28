@@ -1,0 +1,22 @@
+@startuml
+
+class Asset {
+  
+}
+
+class LabAssetManager {
+   
+}
+
+class Reservation {
+   
+}
+
+class Feedback {
+    
+}
+LabAssetManager "1" -- "1..*" Asset : manages >
+Reservation "*" -- "1" Asset : reserves >
+Feedback "*" -- "1" Asset : relates to >
+
+@enduml
