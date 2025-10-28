@@ -1,0 +1,26 @@
+@startuml
+
+class Notification {
+
+ - int alert_id
+ + string title
+ + string message
+ + string alert_type
+ 
+ + void send_alert()
+ + void mark_as_read()
+ + void dismiss()
+ + void to_string()
+}
+
+class ResearchStudent
+class FacultyResearcher
+class LabManager
+class LabAssetManager
+
+Notification "1" --> "0..*" ResearchStudent 
+Notification "1" --> "0..*" FacultyResearcher 
+Notification "1" --> "0..*" LabManager 
+Notification "1" --> "0..*" LabAssetManager 
+
+@enduml
