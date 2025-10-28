@@ -1,0 +1,26 @@
+@startuml
+
+class Log {
+
+string log_id
+string timestamp
+string user_id
+string event_description
+ 
+void init_log(...)
+string get_log_id()
+string get_timestamp()
+string get_user_id()
+string get_event_description()
+string get_log_all()
+}
+
+class LabManager
+class LabAssetManager
+class FacultyResearcher
+
+Log "1" --> "0..*" FacultyResearcher 
+Log "1" --> "0..*" LabManager 
+Log "1" --> "0..*" LabAssetManager 
+
+@enduml
