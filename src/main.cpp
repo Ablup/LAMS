@@ -15,8 +15,17 @@ int main() {
     string username = "user123";
     string password = "password123";
 
-    //Call Login Function
-    Login(username, password);
+    //Loop login functionality
+    while(true) {
+        //Get User Input
+        cout << "Enter username: ";
+        cin >> username;
+        cout << "Enter password: ";
+        cin >> password;
+
+        //Call Login Function
+        Login(username, password);
+    }
 
     return 0; // Indicates successful program execution
 }
