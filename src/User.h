@@ -52,7 +52,7 @@ public:
      * @param password The plain-text password to check.
      * @return true if the password matches the stored hash, false otherwise.
      */
-    bool login(std::string password);
+    bool login(std::string username, std::string password);
 
     /**
      * @brief Logs the user out of the system (e.g., invalidates session).
