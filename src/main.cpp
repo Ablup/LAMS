@@ -1,6 +1,8 @@
-#include <iostream> // For input/output operations like std::cout, std::cin
-#include <chrono>
+#include <iostream>
 #include <string>
+#include <chrono>
+#include <thread>
+#include <map>
 
 #include "Log.h"
 #include "Asset.h"
@@ -8,23 +10,102 @@
 
 using namespace std;
 
+// MOCK FUNCTIONS: These simulate the backend.
+// Remove these when you have actual implementations in User.cpp
+bool Login(string username, string password) {
+    // Replace this with actual authentication logic
+    return (username == "admin" && password == "password");
+}
+
+string GetUserRole(string username) {
+    // Replace with actual role retrieval logic (FR-01)
+    if (username == "admin") return "Lab Asset Manager";
+    return "Research Student";
+}
+// END MOCKS
+
 int main() {
-    // Your code goes here
-    std::cout << "Welcome to the Asset Management System!"  << std::endl;
+    std::cout << "Welcome to the University Asset Management System!\n"
+              << "Brought to you by SEG\n"
+              << "--------------------------------------------------\n" << std::endl;
 
-    //Login Loop Start
-    string username = "user123";
-    string password = "password123";
+    // Track failures and lockouts per username for FR-09
+    std::map<string, int> failedAttempts;
+    std::map<string, std::chrono::steady_clock::time_point> lockoutEndTimes;
 
-    //Loop login functionality
-    do {
-        //Get User Input
-        cout << "Enter username: ";
+    bool applicationRunning = true;
+
+    while (applicationRunning) {
+        string username = "";
+        string password = "";
+
+        cout << "\n=== SYSTEM LOGIN ===\n";
+        cout << "Enter username (or type 'exit' to quit): ";
         cin >> username;
+
+        if (username == "exit") {
+            applicationRunning = false;
+            continue;
+        }
+
+        // --- FR-09: CHECK LOCKOUT STATUS ---
+        if (lockoutEndTimes.count(username)) {
+            auto now = std::chrono::steady_clock::now();
+            if (now < lockoutEndTimes[username]) {
+                auto remaining = std::chrono::duration_cast<std::chrono::minutes>(lockoutEndTimes[username] - now).count();
+                cout << "\n[ACCESS DENIED] This account is temporarily locked due to excessive failed attempts.\n";
+                cout << "Please try again in " << remaining + 1 << " minutes.\n";
+                continue; // Skip to next iteration of the main loop
+            } else {
+                // Lockout expired, reset counters
+                lockoutEndTimes.erase(username);
+                failedAttempts[username] = 0;
+            }
+        }
+
         cout << "Enter password: ";
         cin >> password;
 
-    } while (Login(username, password));
+        // --- ATTEMPT LOGIN ---
+        if (Login(username, password)) {
+            // SUCCESSFUL LOGIN
+            cout << "\nLogin successful! Welcome, " << username << "." << std::endl;
 
-    return 0; // Indicates successful program execution
+            // Reset failed attempts on success (FR-09 rolling window reset)
+            failedAttempts[username] = 0;
+
+            // --- FR-01: ROLE IDENTIFICATION ---
+            string currentUserRole = GetUserRole(username);
+            cout << " identified as: [" << currentUserRole << "]\n" << std::endl;
+
+            // TODO: Call your main menu function here, passing the currentUserRole
+            // e.g., MainMenu(username, currentUserRole);
+
+        } else {
+            // FAILED LOGIN
+            failedAttempts[username]++;
+            int attempts = failedAttempts[username];
+
+            cout << "\n[ERROR] Invalid username or password." << std::endl;
+            cout << "Attempt " << attempts << " of 5." << std::endl;
+
+            // --- FR-09: LOCKOUT LOGIC ---
+            if (attempts >= 5) {
+                cout << "\n[SECURITY ALERT] Too many failed attempts. Account locked for 10 minutes." << std::endl;
+
+                // Set lockout time to 10 minutes from now
+                lockoutEndTimes[username] = std::chrono::steady_clock::now() + std::chrono::minutes(10);
+
+                // FR-09: Notify Lab Asset Manager (Stubbed)
+                 cout << "[SYSTEM LOG] Notification sent to Lab Asset Manager: User '"
+                      << username << "' locked out due to 5 failed login attempts.\n";
+
+                 // Reset attempts so they don't immediately re-lock after 10 mins if they fail once more
+                 failedAttempts[username] = 0;
+            }
+        }
+    }
+
+    cout << "Exiting application. Goodbye!" << std::endl;
+    return 0;
 }
