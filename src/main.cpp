@@ -10,20 +10,6 @@
 
 using namespace std;
 
-// MOCK FUNCTIONS: These simulate the backend.
-// Remove these when you have actual implementations in User.cpp
-bool Login(string username, string password) {
-    // Replace this with actual authentication logic
-    return (username == "admin" && password == "password");
-}
-
-string GetUserRole(string username) {
-    // Replace with actual role retrieval logic (FR-01)
-    if (username == "admin") return "Lab Asset Manager";
-    return "Research Student";
-}
-// END MOCKS
-
 int main() {
     std::cout << "Welcome to the University Asset Management System!\n"
               << "Brought to you by SEG\n"
