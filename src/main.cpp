@@ -67,8 +67,25 @@ int main() {
         cout << "Enter password: ";
         cin >> password;
 
+        bool loginSuccess = false;
+        string currentUserRole = "";
+
+        // check if the username exists in our database
+        if (userDatabase.count(username)) {
+            // get a reference to the user object
+            // .at() will throw an exception if not found, but .count() already checked.
+            User& user = userDatabase.at(username);
+
+            // call the user's login method (as defined in User.h)
+            if (user.login(username, password)) {
+                loginSuccess = true;
+                // get the role from the user object
+                currentUserRole = user.get_role();
+            }
+        }
+
         // --- ATTEMPT LOGIN ---
-        if (Login(username, password)) {
+        if (loginSuccess) {
             // SUCCESSFUL LOGIN
             cout << "\nLogin successful! Welcome, " << username << "." << std::endl;
 
@@ -76,7 +93,6 @@ int main() {
             failedAttempts[username] = 0;
 
             // --- FR-01: ROLE IDENTIFICATION ---
-            string currentUserRole = GetUserRole(username);
             cout << " identified as: [" << currentUserRole << "]\n" << std::endl;
 
             // TODO: Call your main menu function here, passing the currentUserRole
