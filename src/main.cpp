@@ -15,6 +15,21 @@ int main() {
               << "Brought to you by SEG\n"
               << "--------------------------------------------------\n" << std::endl;
 
+    // TEMP START
+    // this map will hold our User objects, accessible by their username string.
+    // temp due to importing json would be difficult
+    std::map<string, User> userDatabase;
+
+    // create the users required for UAT-I-001
+    User student("u-test-01", "r_student", "r.student@uni.edu", "Research Student");
+    User manager("u-test-02", "lam_user", "lam.user@uni.edu", "Lab Asset Manager");
+
+    // add users to the database
+    // we use .get_username() in case the constructor ever changes the name.
+    userDatabase.insert(std::make_pair(student.get_username(), student));
+    userDatabase.insert(std::make_pair(manager.get_username(), manager));
+    // TEMP END
+
     // Track failures and lockouts per username for FR-09
     std::map<string, int> failedAttempts;
     std::map<string, std::chrono::steady_clock::time_point> lockoutEndTimes;
