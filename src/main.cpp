@@ -3,7 +3,7 @@
 #include <chrono>
 #include <thread>
 #include <map>
-#include<vector>
+#include <vector>
 
 #include "Log.h"
 #include "Asset.h"
