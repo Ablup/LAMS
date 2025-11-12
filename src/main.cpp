@@ -23,11 +23,14 @@ int main() {
     // create the users required for UAT-I-001
     User student("u-test-01", "r_student", "r.student@uni.edu", "Research Student");
     User manager("u-test-02", "lam_user", "lam.user@uni.edu", "Lab Asset Manager");
+    //added asset faculty reseacher for the purpose of FR-11:
+    User faculty("u-test-03", "f_reseacher", "f.researcher@uni.edu","Faculty Researcher");
 
     // add users to the database
     // we use .get_username() in case the constructor ever changes the name.
     userDatabase.insert(std::make_pair(student.get_username(), student));
     userDatabase.insert(std::make_pair(manager.get_username(), manager));
+    userDatabase.insert(std::make_pair(faculty.get_username(),faculty));
     // TEMP END
 
     // Track failures and lockouts per username for FR-09
