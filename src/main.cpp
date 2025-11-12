@@ -3,6 +3,7 @@
 #include <chrono>
 #include <thread>
 #include <map>
+#include<vector>
 
 #include "Log.h"
 #include "Asset.h"
@@ -23,8 +24,9 @@ int main() {
     
     
     //this is a reservation database and asset database for accessing assets and reservations.
-    std::vector<string,Asset> assetDatabase;
+    std::vector<Asset> assetDatabase;
     std::map<string,Reservation> reservationDatabase;
+
 
     // create the users required for UAT-I-001
     User student("u-test-01", "r_student", "r.student@uni.edu", "Research Student");
@@ -134,5 +136,18 @@ int main() {
     }
 
     cout << "Exiting application. Goodbye!" << std::endl;
+
+    //Adding four assets to assets database for testing
+    Asset A001("A001", "Electron Microscope", "Available", "Lab Room 204", "Equipment", 3);
+    Asset A002("A002", "Quantum Simulation Server", "Available", "Online - Data Center", "Software", 1);
+    Asset A003("A003", "3D Printer", "Available", "Engineering Lab 105", "Equipment", 2);
+    Asset A004("A004", "Laser Alignment System", "Low Stock", "Optics Lab 302", "Equipment", 4);
+    assetDatabase.push_back(A001);
+    assetDatabase.push_back(A002);
+    assetDatabase.push_back(A003);
+    assetDatabase.push_back(A004);
+
+
+
     return 0;
 }
