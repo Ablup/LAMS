@@ -23,7 +23,7 @@ int main() {
     
     
     //this is a reservation database and asset database for accessing assets and reservations.
-    std::map<string,Asset> assetDatabase;
+    std::vector<string,Asset> assetDatabase;
     std::map<string,Reservation> reservationDatabase;
 
     // create the users required for UAT-I-001
