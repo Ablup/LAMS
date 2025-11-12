@@ -7,6 +7,7 @@
 #include "Log.h"
 #include "Asset.h"
 #include "User.h"
+#include "Reservation.h"
 
 using namespace std;
 
@@ -19,10 +20,16 @@ int main() {
     // this map will hold our User objects, accessible by their username string.
     // temp due to importing json would be difficult
     std::map<string, User> userDatabase;
+    
+    
+    //this is a reservation database and asset database for accessing assets and reservations.
+    std::map<string,Asset> assetDatabase;
+    std::map<string,Reservation> reservationDatabase;
 
     // create the users required for UAT-I-001
     User student("u-test-01", "r_student", "r.student@uni.edu", "Research Student");
     User manager("u-test-02", "lam_user", "lam.user@uni.edu", "Lab Asset Manager");
+
     //added asset faculty reseacher for the purpose of FR-11:
     User faculty("u-test-03", "f_reseacher", "f.researcher@uni.edu","Faculty Researcher");
 
