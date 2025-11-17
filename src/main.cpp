@@ -26,6 +26,15 @@ int main() {
     //this is a reservation database and asset database for accessing assets and reservations.
     std::vector<Asset> assetDatabase;
     std::map<string,Reservation> reservationDatabase;
+     //Adding four assets to assets database for testing
+    Asset A001("A001", "Electron Microscope", "Available", "Lab Room 204", "Equipment", 3);
+    Asset A002("A002", "Quantum Simulation Server", "Available", "Online - Data Center", "Software", 1);
+    Asset A003("A003", "3D Printer", "Available", "Engineering Lab 105", "Equipment", 2);
+    Asset A004("A004", "Laser Alignment System", "Low Stock", "Optics Lab 302", "Equipment", 4);
+    assetDatabase.push_back(A001);
+    assetDatabase.push_back(A002);
+    assetDatabase.push_back(A003);
+    assetDatabase.push_back(A004);
 
 
     // create the users required for UAT-I-001
@@ -109,6 +118,8 @@ int main() {
 
             // TODO: Call your main menu function here, passing the currentUserRole
             // e.g., MainMenu(username, currentUserRole);
+            cout<<"Would you like to book an asset?" 
+
 
         } else {
             // FAILED LOGIN
@@ -137,15 +148,6 @@ int main() {
 
     cout << "Exiting application. Goodbye!" << std::endl;
 
-    //Adding four assets to assets database for testing
-    Asset A001("A001", "Electron Microscope", "Available", "Lab Room 204", "Equipment", 3);
-    Asset A002("A002", "Quantum Simulation Server", "Available", "Online - Data Center", "Software", 1);
-    Asset A003("A003", "3D Printer", "Available", "Engineering Lab 105", "Equipment", 2);
-    Asset A004("A004", "Laser Alignment System", "Low Stock", "Optics Lab 302", "Equipment", 4);
-    assetDatabase.push_back(A001);
-    assetDatabase.push_back(A002);
-    assetDatabase.push_back(A003);
-    assetDatabase.push_back(A004);
 
 
 
