@@ -28,7 +28,23 @@ partition "User Class" #LightBlue {
   note right
     Responsibility: Provide credentials and initiate login
   end note
+}
 
+' === SYSTEM VALIDATION ===
+partition "System - Validation" #LightGreen {
+  :Check Credentials valid?;
+
+  if () then (yes)
+    :Grant Access;
+  else (no)
+    :Display Error Message;
+    :Deny Access;
+    stop
+  endif
+}
+
+' === USER CONTINUES ===
+partition "User Class" #LightBlue {
   :Navigate to Asset List;
   :Select Category Filter Equipment;
   :Select Status Filter Out Of Service;
@@ -54,15 +70,6 @@ partition "Asset Class" #LightYellow {
 
 ' === SYSTEM ACTIONS ===
 partition "System" #LightGreen {
-  :Validate Credentials;
-  if ("Credentials Valid?") then (yes)
-    :Grant Access;
-  else (no)
-    :Display Error Message;
-    :Deny Access;
-    stop
-  endif
-
   :Render Asset List Page;
 
   fork
@@ -75,7 +82,8 @@ partition "System" #LightGreen {
     :Display Return Date;
   endfork
 
-  if ("Only Equipment + Out Of Service Shown?") then (yes)
+  :Only Equipment + Out Of Service Shown?;
+  if () then (yes)
     :Test Pass;
     stop
   else (no)
@@ -84,5 +92,4 @@ partition "System" #LightGreen {
   endif
 }
 
-stop
 @enduml
