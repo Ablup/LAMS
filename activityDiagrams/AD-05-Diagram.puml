@@ -29,7 +29,9 @@ while () is (FailedAttempts < 5?)
     if () then (FailedAttempts < 5)
       |Research Student|
       :See "Invalid Username or Password" Message;
-    else (FailedAttempts > 5)
+    else (FailedAttempts == 5)
+      ' This is the 5th attempt.
+      ' Loop will now terminate, and lockout logic will begin.
     endif
   endif
 endwhile
@@ -96,6 +98,7 @@ if () then (Credentials is Valid)
     stop
   endif
 else (Credentials Not Valid)
+  |System|
   :Increment FailedAttempts;
   |Research Student|
   :See "Invalid Username or Password" Message;
