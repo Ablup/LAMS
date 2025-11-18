@@ -1,0 +1,37 @@
+@startuml
+
+title Maintenance Check and Alert
+
+start
+
+:Receive maintenance check request;
+
+if () then (Asset manager)
+    :Update asset status to 'Out of Service';
+    :Create system alert event;
+    :Store expected return date;
+
+    if () then (Conflicts found)
+        :Modify reservation records;
+        :Log reservation update;
+    else (No conflict found)
+    :continue;
+    
+    endif
+
+    :Update asset status to 'Running';
+    
+else (Other users)
+    :Send system notification of status change;
+    :Validate reservation request;
+
+    if () then (Status is 'Out of Service')
+        :Return error response;
+        :Modifies reservation records;
+        :Logs new request;
+    
+    endif
+endif
+stop
+@enduml
+
