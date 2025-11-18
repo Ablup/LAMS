@@ -1,0 +1,45 @@
+@startuml
+title AD-04: Consumable Monitoring and Low-Stock Alerts (UAT-I-004)
+
+
+
+
+|SystemInterface|
+start
+if () then (lab asset manager)
+   
+else (Not Authorized)
+    :Log unauthorized threshold update attempt;
+    stop
+endif
+
+
+|InventorySystem|
+:Load consumable record;
+:Update stored threshold;
+:Fetch current quantity;
+
+if () then (Quantity < Threshold)
+    :Set LOW_STOCK flag = true;
+
+    |NotificationService|
+        
+       
+        if () then (UserRole != "Student")
+            :Send low-stock alert to user;
+        else (Do Nothing)
+            :Skip notification;
+        endif
+    
+        
+    
+
+else (Quantity > Threshold)
+    :Set LOW_STOCK flag = false;
+endif
+
+
+:Generate updated inventory CSV;
+
+stop
+@enduml
