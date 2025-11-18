@@ -1,33 +1,40 @@
 @startuml
 title AD-04: Consumable Monitoring and Low-Stock Alerts (UAT-I-004)
 
-/'
-Swimlanes represent system components ONLY.
-'/
+
 
 
 |SystemInterface|
 start
-:Receive threshold update request (from Manager);
+if () then (lab asset manager)
+   
+else (Not Authorized)
+    :Log unauthorized threshold update attempt;
+    stop
+endif
+
 
 |InventorySystem|
 :Load consumable record;
 :Update stored threshold;
 :Fetch current quantity;
 
-if (Quantity < Threshold?) then (Yes)
+if () then (Quantity < Threshold)
     :Set LOW_STOCK flag = true;
 
     |NotificationService|
-    fork
-        :Send low-stock alert to Manager;
-    fork again
-        :Send low-stock alert to Students;
-    fork again
-        :Send low-stock alert to Faculty;
-    end fork
+        
+       
+        if () then (UserRole != "Student")
+            :Send low-stock alert to user;
+        else (Do Nothing)
+            :Skip notification;
+        endif
+    
+        
+    
 
-else (No)
+else (Quantity > Threshold)
     :Set LOW_STOCK flag = false;
 endif
 
