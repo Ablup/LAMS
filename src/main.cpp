@@ -4,6 +4,13 @@
 #include <thread>
 #include <map>
 #include <vector>
+#include <ctime>
+
+time_t currentTime;
+time(&currentTime);
+char* timeString = ctime(&currentTime); 
+std::cout << "Current date and time: " << timeString << std::endl;
+
 
 #include "Log.h"
 #include "Asset.h"
@@ -118,7 +125,7 @@ int main() {
 
             // TODO: Call your main menu function here, passing the currentUserRole
             // e.g., MainMenu(username, currentUserRole);
-            cout<<"Would you like to book an asset?" 
+
 
 
         } else {
