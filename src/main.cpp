@@ -125,8 +125,17 @@ int main() {
 
             // TODO: Call your main menu function here, passing the currentUserRole
             // e.g., MainMenu(username, currentUserRole);
-
-
+            
+            //temporary prompting to do testing for implementing reservation booking and canceling:
+            int options;
+            std::cout<<"Would you like to 1.cancel a reservation or 2.book a reservation (Please enter 1 or 2): "<<std::endl;
+            std::cin>>options;
+            if(options==1){
+                Cancel_Reservation()
+            }
+            else if(options==2){
+                Book_Reservations()
+            }
 
         } else {
             // FAILED LOGIN
@@ -159,4 +168,16 @@ int main() {
 
 
     return 0;
+}
+
+//added functions for booking and canceling reservations to prevent main from getting cluttered
+void Book_Reservations(User& currentUser, std::vector<Asset>& assetDatabase, std::map<string,Reservation>& reservationDatabase){
+    std::cout<<"Here is a list of all assets please choose from the following assets to make a reservation:"<<std::end;
+    for(a in assetDatabase){
+        std::cout<<a.get_location
+    }
+}
+
+void Cancel_Reservation(){
+
 }
