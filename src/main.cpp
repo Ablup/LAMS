@@ -170,14 +170,180 @@ int main() {
     return 0;
 }
 
-//added functions for booking and canceling reservations to prevent main from getting cluttered
-void Book_Reservations(User& currentUser, std::vector<Asset>& assetDatabase, std::map<string,Reservation>& reservationDatabase){
-    std::cout<<"Here is a list of all assets please choose from the following assets to make a reservation:"<<std::end;
-    for(a in assetDatabase){
-        std::cout<<a.get_location
+void set_threshold(std::vector<Asset>& assets) {
+    std::string id;
+    int threshold;
+
+    std::cout << "Enter Asset ID to set threshold: ";
+    std::cin >> id;
+
+    std::cout << "Enter threshold value: ";
+    std::cin >> threshold;
+
+    for (auto& a : assets) {
+        if (a.get_asset_id() == id) {
+            a.change_threshold(threshold);
+            std::cout << "Threshold for asset " << id << " set to " << threshold << ".\n";
+            return;
+        }
     }
+
+void add_asset(std::vector<Asset>& assets){
+
+    
+    std::string id, name, status, location, type,quantity;
+    int quantity_num;
+
+    
+    std::cout << "Enter Asset ID: ";
+    std::cin >> id;
+
+    std::cout << "Enter Asset Name: ";
+    std::cin >> name;
+
+    std::cout << "Enter Status: ";
+    std::cin >> status;
+
+    std::cout << "Enter Asset Location: ";
+    std::cin >> location;
+
+    std::cout << "Enter Asset Type: ";
+    std::cin >> type;
+
+    std::cout << "Enter quantity: ";
+    std::cin >> quantity;
+
+    quantity_num = std::stoi(quantity);
+
+
+      
+      
+        Asset newAsset(id, name, status, location, type, quantity_num);
+
+    
+        assets.push_back(newAsset);
+
+        std::cout << "Asset added successfully!\n";
+
+
 }
 
-void Cancel_Reservation(){
+int print_menu(){
+
+    int user_choice; 
+
+ std::cout << "\n--- Inventory Menu ---\n"
+              << "1. Add Asset\n"
+              << "2. List Assets\n"
+              << "3. Update Status\n"
+              << "4. Set threshold\n"
+              << "5. Exit\n"
+            
+              << "Enter your choice: ";
+
+    std::cin >> user_choice;
+
+    return user_choice;
+
+}
+
+void list_assets(std::vector<Asset>& assets){
+
+    
+ if (assets.empty()) {
+        std::cout << "\nNo assets in inventory.\n";
+        return;
+    }
+
+    std::cout << "\n--- Asset Inventory ---\n";
+    for (auto& a : assets) {
+        std::cout << "ID:       " << a.get_asset_id()   << "\n"
+                  << "Name:     " << a.get_asset_name()      << "\n"
+                  << "Status:   " << a.get_status()    << "\n"
+                  << "Location: " << a.get_location()  << "\n"
+                  << "Type:     " << a.get_type()      << "\n"
+                  << "Quantity: " << a.get_quantity() << "\n"
+                  << "Threshold: " << a.get_threshold() << "\n";
+                  
+     if (a.is_low_stock()) {
+    std::cout << "Status: LOW STOCK\n";
+          }
+               std::cout << "-----------------------------\n";
+    }
+
+
+}
+
+
+void Asset::update_status(std::string new_status) {
+    asset_status = new_status;
+}
+
+
+void update_status(std::vector<Asset>& assets){
+    std::string id;
+    std::string new_status;
+
+    std::cout << "Enter Asset ID to update: ";
+    std::cin >> id;
+
+    std::cout << "Enter new status: ";
+    std::cin >> new_status;
+
+    
+    for (auto& a : assets) {
+        if (a.get_asset_id() == id) {
+            a.update_status(new_status);
+            std::cout << "Status for " << id << " updated to '" << new_status << "'.\n";
+           
+        }
+    }
+
+
+
+}
+
+
+int inventory_menu(){
+
+ std::vector<Asset> assets;
+
+ std::cout<<"Welcome to inventory";
+ int user_choice;
+ while(user_choice != 5){
+ user_choice = print_menu(); 
+
+    if(user_choice == 1){
+        add_asset(assets);
+
+    }
+    if(user_choice == 2){
+    list_assets(assets);
+
+    }
+    if(user_choice == 3){
+        update_status(assets);
+
+    }
+    if(user_choice == 4){
+        set_threshold(assets);
+    }
+
+
+ }
+  
+
+
+ 
+
+
+}
+
+//added functions for booking and canceling reservations to prevent main from getting cluttered
+void Book_Reservations(User& currentUser, std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
+    
+}
+
+void Cancel_Reservation(User& currentUser, std::vector<Asset>& assetDatabase, std::map<string,Reservation>& reservationDatabase){
 
 }
