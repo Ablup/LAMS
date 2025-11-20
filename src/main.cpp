@@ -6,10 +6,8 @@
 #include <vector>
 #include <ctime>
 
-time_t currentTime;
-time(&currentTime);
-char* timeString = ctime(&currentTime); 
-std::cout << "Current date and time: " << timeString << std::endl;
+
+
 
 
 #include "Log.h"
@@ -19,7 +17,13 @@ std::cout << "Current date and time: " << timeString << std::endl;
 
 using namespace std;
 
+
+
 int main() {
+    time_t currentTime;
+    time(&currentTime);
+    char* timeString = ctime(&currentTime); 
+    std::cout << "Current date and time: " << timeString << std::endl;
     std::cout << "Welcome to the University Asset Management System!\n"
               << "Brought to you by SEG\n"
               << "--------------------------------------------------\n" << std::endl;
@@ -188,6 +192,7 @@ void set_threshold(std::vector<Asset>& assets) {
         }
     }
 
+}    
 void add_asset(std::vector<Asset>& assets){
 
     
