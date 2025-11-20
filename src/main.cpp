@@ -18,6 +18,116 @@
 using namespace std;
 
 
+void filter_assets(){
+
+}
+
+int print_menu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
+
+    int user_choice; 
+
+ std::cout << "\n--- Inventory Menu ---\n"
+              << "1. Add Asset\n"
+              << "2. List Assets\n"
+              << "3. Update Status\n"
+              << "4. Set threshold\n"
+              << "5.Search/Filter Assets"
+              << "6. Exit\n"           
+              << "Enter your choice: ";
+
+    std::cin >> user_choice;
+    return user_choice;
+}
+
+int inventory_menu(){
+
+    std::cout<<"Welcome to inventory";
+    int user_choice;
+    user_choice = print_menu();
+    if(currentUserRole!="Lab Asset Manager"){
+        if(user_choice==2){
+            list_assets(assets)
+        }
+        if(user_choice==5){
+            filter_assets()
+        }
+        while(user_choice!=2 || choice != 5){
+            std::cout<<"You do not have permission to access these options!"
+            <<"Please choose option 2 or 5"<<std::endl;
+            if(user_choice==2){
+                list_assets(assets)
+            }
+            if(user_choice==5){
+                filter_assets()
+            }
+        }
+    } 
+ 
+    else{
+        while(user_choice != 6){
+        user_choice = print_menu(); 
+
+            if(user_choice == 1){
+                add_asset(assets);
+
+            }
+            if(user_choice == 2){
+                list_assets(assets);
+
+            }
+            if(user_choice == 3){
+                update_status(assets);
+
+            }
+            if(user_choice == 4){
+                set_threshold(assets);
+            }
+            if(user_choice == 5){
+                filter_assets()
+            }
+        }
+    }
+}
+
+int print_menu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
+
+    int user_choice; 
+
+ std::cout << "\n--- Inventory Menu ---\n"
+              << "1. Add Asset\n"
+              << "2. List Assets\n"
+              << "3. Update Status\n"
+              << "4. Set threshold\n"
+              << "5.Search/Filter Assets"
+              << "6. Exit\n"           
+              << "Enter your choice: ";
+
+    std::cin >> user_choice;
+    
+
+    return user_choice;
+
+}
+
+void MainMenu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
+    string choice;
+    bool choice_is_correct;
+    choice_is_correct=false;
+    do{
+        std::cout<<"Welcome to the main menu. Please choose from the following:"<<std::endl;
+        std::cout<<"Option 1. Inventory Menu"<<std::endl;
+        std::cout<<"Please choose 1(Enter the '1'):"<<std::endl;
+        std::cin>>choice;
+        if(choice==1){
+            choice_is_correct=true;
+            inventory_menu(user, currentUserRole, assets, reservations)
+        }
+    }while(choice_is_correct)
+
+
+
+}
+
 
 int main() {
     time_t currentTime;
@@ -35,8 +145,8 @@ int main() {
     
     
     //this is a reservation database and asset database for accessing assets and reservations.
-    std::vector<Asset> assetDatabase;
-    std::map<string,Reservation> reservationDatabase;
+    std::vector<Asset> assets;
+    std::map<string,Reservation> reservations;
      //Adding four assets to assets database for testing
     Asset A001("A001", "Electron Microscope", "Available", "Lab Room 204", "Equipment", 3);
     Asset A002("A002", "Quantum Simulation Server", "Available", "Online - Data Center", "Software", 1);
@@ -129,17 +239,8 @@ int main() {
 
             // TODO: Call your main menu function here, passing the currentUserRole
             // e.g., MainMenu(username, currentUserRole);
-            
-            //temporary prompting to do testing for implementing reservation booking and canceling:
-            int options;
-            std::cout<<"Would you like to 1.cancel a reservation or 2.book a reservation (Please enter 1 or 2): "<<std::endl;
-            std::cin>>options;
-            if(options==1){
-                Cancel_Reservation()
-            }
-            else if(options==2){
-                Book_Reservations()
-            }
+            MainMenu(user, currentUserRole,assets,reservations)
+
 
         } else {
             // FAILED LOGIN
@@ -192,7 +293,8 @@ void set_threshold(std::vector<Asset>& assets) {
         }
     }
 
-}    
+}   
+
 void add_asset(std::vector<Asset>& assets){
 
     
@@ -233,24 +335,7 @@ void add_asset(std::vector<Asset>& assets){
 
 }
 
-int print_menu(){
 
-    int user_choice; 
-
- std::cout << "\n--- Inventory Menu ---\n"
-              << "1. Add Asset\n"
-              << "2. List Assets\n"
-              << "3. Update Status\n"
-              << "4. Set threshold\n"
-              << "5. Exit\n"
-            
-              << "Enter your choice: ";
-
-    std::cin >> user_choice;
-
-    return user_choice;
-
-}
 
 void list_assets(std::vector<Asset>& assets){
 
@@ -309,40 +394,7 @@ void update_status(std::vector<Asset>& assets){
 }
 
 
-int inventory_menu(){
 
- std::vector<Asset> assets;
-
- std::cout<<"Welcome to inventory";
- int user_choice;
- while(user_choice != 5){
- user_choice = print_menu(); 
-
-    if(user_choice == 1){
-        add_asset(assets);
-
-    }
-    if(user_choice == 2){
-    list_assets(assets);
-
-    }
-    if(user_choice == 3){
-        update_status(assets);
-
-    }
-    if(user_choice == 4){
-        set_threshold(assets);
-    }
-
-
- }
-  
-
-
- 
-
-
-}
 
 //added functions for booking and canceling reservations to prevent main from getting cluttered
 void Book_Reservations(User& currentUser, std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
