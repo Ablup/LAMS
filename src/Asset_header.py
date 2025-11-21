@@ -16,6 +16,16 @@ class Asset:
     asset_quantity=None
     asset_threshold=None
 
+    #constructor
+    def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity,asset_threshold):
+        self.asset_id=asset_id
+        self.asset_name=asset_name
+        self.asset_status=asset_status
+        self.asset_type=asset_type
+        self.asset_location=asset_location
+        self.asset_quantity=asset_quantity
+        self.asset_threshold=asset_threshold
+        
     #Methods:
 
     #Adds a asset to the system.
