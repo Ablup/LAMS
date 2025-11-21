@@ -17,8 +17,158 @@
 
 using namespace std;
 
+int search_assets(string asset_id){
+    for (auto& a : assets) {
+        if (a.get_asset_id() == id) {
+            return 1;
+        }
 
-void filter_assets(){
+        else{
+            std::cout<<""
+        }
+    }
+}
+
+void set_threshold(std::vector<Asset>& assets) {
+    std::string id;
+    int threshold;
+
+    std::cout << "Enter Asset ID to set threshold: ";
+    std::cin >> id;
+
+    std::cout << "Enter threshold value: ";
+    std::cin >> threshold;
+
+    for (auto& a : assets) {
+        if (a.get_asset_id() == id) {
+            a.change_threshold(threshold);
+            std::cout << "Threshold for asset " << id << " set to " << threshold << ".\n";
+            return;
+        }
+    }
+
+}   
+void add_asset(std::vector<Asset>& assets){
+
+    
+    std::string id, name, status, location, type,quantity;
+    int quantity_num;
+
+    
+    std::cout << "Enter Asset ID: ";
+    std::cin >> id;
+
+    std::cout << "Enter Asset Name: ";
+    std::cin >> name;
+
+    std::cout << "Enter Status: ";
+    std::cin >> status;
+
+    std::cout << "Enter Asset Location: ";
+    std::cin >> location;
+
+    std::cout << "Enter Asset Type: ";
+    std::cin >> type;
+
+    std::cout << "Enter quantity: ";
+    std::cin >> quantity;
+
+    quantity_num = std::stoi(quantity);
+
+
+      
+      
+        Asset newAsset(id, name, status, location, type, quantity_num);
+
+    
+        assets.push_back(newAsset);
+
+        std::cout << "Asset added successfully!\n";
+
+}
+
+void Book_Reservations(User& currentUser, std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
+    string user_input
+    std::cout<<"Would you like to book a reservation(enter 'Yes' or 'No'):"<<std::endl;
+    std::cin<<user_input;
+    do{
+        std::cout<<"Incorrect input!"<<std::endl;
+        std::cout<<"Would you like to book a reservation(enter 'Yes' or 'No'):"<<std::endl;
+        std::cin<<user_input;
+        if(user_input=="Yes"){
+            string id;
+            do{
+                std::cout<<"Please enter the id of the asset you would like to book: "<<std::endl;
+                std::cin>>id;
+
+
+            }while()
+        }
+
+    }while(user_input!="Yes" or user_input!="No")
+    
+
+
+    
+}
+
+void Cancel_Reservation(User& currentUser, std::vector<Asset>& assetDatabase, std::map<string,Reservation>& reservationDatabase){
+
+}
+
+
+void list_assets(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){   
+ 
+    if (assets.empty()) {
+        std::cout << "\nNo assets in inventory.\n";
+        return;
+    }
+
+    std::cout << "\n--- Asset Inventory ---\n";
+    for (auto& a : assets) {
+        std::cout << "ID:       " << a.get_asset_id()   << "\n"
+                  << "Name:     " << a.get_asset_name()      << "\n"
+                  << "Status:   " << a.get_status()    << "\n"
+                  << "Location: " << a.get_location()  << "\n"
+                  << "Type:     " << a.get_type()      << "\n"
+                  << "Quantity: " << a.get_quantity() << "\n"
+                  << "Threshold: " << a.get_threshold() << "\n";
+                  
+        if (a.is_low_stock()) {
+            std::cout << "Status: LOW STOCK\n";
+        }
+               std::cout << "-----------------------------\n";
+    }
+    
+
+
+}
+
+void Asset::update_status(std::string new_status) {
+    asset_status = new_status;
+}
+
+void update_status(std::vector<Asset>& assets){
+    std::string id;
+    std::string new_status;
+
+    std::cout << "Enter Asset ID to update: ";
+    std::cin >> id;
+
+    std::cout << "Enter new status: ";
+    std::cin >> new_status;
+  
+    for (auto& a : assets) {
+        if (a.get_asset_id() == id) {
+            a.update_status(new_status);
+            std::cout << "Status for " << id << " updated to '" << new_status << "'.\n";
+           
+        }
+    }
+}
+
+//added functions for booking and canceling reservations to prevent main from getting cluttered
+void filter_assets(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
 
 }
 
@@ -39,7 +189,7 @@ int print_menu(User& user, string currentUserRole,std::vector<Asset>& assets, st
     return user_choice;
 }
 
-int inventory_menu(){
+int inventory_menu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
 
     std::cout<<"Welcome to inventory";
     int user_choice;
@@ -49,7 +199,7 @@ int inventory_menu(){
             list_assets(assets)
         }
         if(user_choice==5){
-            filter_assets()
+            filter_assets(user, currentUserRole,assets, reservations)
         }
         while(user_choice!=2 || choice != 5){
             std::cout<<"You do not have permission to access these options!"
@@ -87,26 +237,6 @@ int inventory_menu(){
             }
         }
     }
-}
-
-int print_menu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
-
-    int user_choice; 
-
- std::cout << "\n--- Inventory Menu ---\n"
-              << "1. Add Asset\n"
-              << "2. List Assets\n"
-              << "3. Update Status\n"
-              << "4. Set threshold\n"
-              << "5.Search/Filter Assets"
-              << "6. Exit\n"           
-              << "Enter your choice: ";
-
-    std::cin >> user_choice;
-    
-
-    return user_choice;
-
 }
 
 void MainMenu(User& user, string currentUserRole,std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
@@ -273,134 +403,4 @@ int main() {
 
 
     return 0;
-}
-
-void set_threshold(std::vector<Asset>& assets) {
-    std::string id;
-    int threshold;
-
-    std::cout << "Enter Asset ID to set threshold: ";
-    std::cin >> id;
-
-    std::cout << "Enter threshold value: ";
-    std::cin >> threshold;
-
-    for (auto& a : assets) {
-        if (a.get_asset_id() == id) {
-            a.change_threshold(threshold);
-            std::cout << "Threshold for asset " << id << " set to " << threshold << ".\n";
-            return;
-        }
-    }
-
-}   
-
-void add_asset(std::vector<Asset>& assets){
-
-    
-    std::string id, name, status, location, type,quantity;
-    int quantity_num;
-
-    
-    std::cout << "Enter Asset ID: ";
-    std::cin >> id;
-
-    std::cout << "Enter Asset Name: ";
-    std::cin >> name;
-
-    std::cout << "Enter Status: ";
-    std::cin >> status;
-
-    std::cout << "Enter Asset Location: ";
-    std::cin >> location;
-
-    std::cout << "Enter Asset Type: ";
-    std::cin >> type;
-
-    std::cout << "Enter quantity: ";
-    std::cin >> quantity;
-
-    quantity_num = std::stoi(quantity);
-
-
-      
-      
-        Asset newAsset(id, name, status, location, type, quantity_num);
-
-    
-        assets.push_back(newAsset);
-
-        std::cout << "Asset added successfully!\n";
-
-
-}
-
-
-
-void list_assets(std::vector<Asset>& assets){
-
-    
- if (assets.empty()) {
-        std::cout << "\nNo assets in inventory.\n";
-        return;
-    }
-
-    std::cout << "\n--- Asset Inventory ---\n";
-    for (auto& a : assets) {
-        std::cout << "ID:       " << a.get_asset_id()   << "\n"
-                  << "Name:     " << a.get_asset_name()      << "\n"
-                  << "Status:   " << a.get_status()    << "\n"
-                  << "Location: " << a.get_location()  << "\n"
-                  << "Type:     " << a.get_type()      << "\n"
-                  << "Quantity: " << a.get_quantity() << "\n"
-                  << "Threshold: " << a.get_threshold() << "\n";
-                  
-     if (a.is_low_stock()) {
-    std::cout << "Status: LOW STOCK\n";
-          }
-               std::cout << "-----------------------------\n";
-    }
-
-
-}
-
-
-void Asset::update_status(std::string new_status) {
-    asset_status = new_status;
-}
-
-
-void update_status(std::vector<Asset>& assets){
-    std::string id;
-    std::string new_status;
-
-    std::cout << "Enter Asset ID to update: ";
-    std::cin >> id;
-
-    std::cout << "Enter new status: ";
-    std::cin >> new_status;
-
-    
-    for (auto& a : assets) {
-        if (a.get_asset_id() == id) {
-            a.update_status(new_status);
-            std::cout << "Status for " << id << " updated to '" << new_status << "'.\n";
-           
-        }
-    }
-
-
-
-}
-
-
-
-
-//added functions for booking and canceling reservations to prevent main from getting cluttered
-void Book_Reservations(User& currentUser, std::vector<Asset>& assets, std::map<string,Reservation>& reservations){
-    
-}
-
-void Cancel_Reservation(User& currentUser, std::vector<Asset>& assetDatabase, std::map<string,Reservation>& reservationDatabase){
-
 }
