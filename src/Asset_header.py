@@ -25,7 +25,7 @@ class Asset:
         self.asset_location=asset_location
         self.asset_quantity=asset_quantity
         self.asset_threshold=asset_threshold
-        
+
     #Methods:
 
     #Adds a asset to the system.
@@ -56,7 +56,7 @@ class Asset:
 
     #Logs a maintence event when a asset is updated
     #param: the date the maintence was preformed
-    def logMaintenance(data)
+    def logMaintenance(data):
     
     #Getters
     def get_asset_id(self)->str:
