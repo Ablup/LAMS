@@ -1,49 +1,17 @@
 [
   {
-    "user_id": "u-001",
-    "username": "b.student",
-    "password_hash": "dummy_hash_for_pass123",
-    "email": "b.student@university.edu",
-    "role": "Research Student",
-    "permissions": [
-      "can_view_assets",
-      "can_book_assets",
-      "can_cancel_own_reservation"
-    ],
-    "completed_forms": ["form-safety-01", "form-lab-orientation-01"]
+    "username": "Research Student",
+    "password": "",
+    "role": "Research Student"
   },
   {
-    "user_id": "u-002",
-    "username": "a.manager",
-    "password_hash": "dummy_hash_for_admin456",
-    "email": "a.manager@university.edu",
-    "role": "Lab Asset Manager",
-    "permissions": [
-      "can_view_assets",
-      "can_create_asset",
-      "can_edit_asset",
-      "can_delete_asset",
-      "can_override_reservation",
-      "can_manage_users",
-      "can_view_all_reservations",
-      "can_view_usage_logs",
-      "can_set_maintenance"
-    ],
-    "completed_forms": ["form-safety-01", "form-admin-01"]
+    "username": "Lab Asset Manager",
+    "password": "",
+    "role": "Lab Asset Manager"
   },
   {
-    "user_id": "u-003",
-    "username": "p.faculty",
-    "password_hash": "dummy_hash_for_prof789",
-    "email": "p.faculty@university.edu",
-    "role": "Faculty Researcher",
-    "permissions": [
-      "can_view_assets",
-      "can_book_assets",
-      "can_book_multiple_assets",
-      "can_view_group_reservations",
-      "can_approve_requests"
-    ],
-    "completed_forms": ["form-safety-01", "form-pi-policy-01"]
+    "username": "Faculty Researcher",
+    "password": "",
+    "role": "Faculty Researcher"
   }
 ]
