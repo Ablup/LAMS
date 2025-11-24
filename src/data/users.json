@@ -1,16 +1,16 @@
 [
   {
-    "username": "Research Student",
+    "username": "r_student",
     "password": "",
     "role": "Research Student"
   },
   {
-    "username": "Lab Asset Manager",
+    "username": "lam_user",
     "password": "",
     "role": "Lab Asset Manager"
   },
   {
-    "username": "Faculty Researcher",
+    "username": "fr_user",
     "password": "",
     "role": "Faculty Researcher"
   }
