@@ -99,14 +99,17 @@ class Asset:
     #update the current status of the asset
     #parms:the updated status string
     def update_asset_status(assets):
-    def update_status(new_status):
+        id=input("Enter Asset ID to update: ")
+        new_status=input("Enter new status: ")
+        for a in assets:
+            if a.get_asset_id()==id:
+                a.update_status(new_status)
+                print("Status for "+id+" updated to '"+new_status+"'.")
 
-    #update the current status of the asset
-    #parms: The updated status string
-    def update_asset_status(assets):
-    
-    def update_status(new_status)->bool:
-    
+
+    def update_status(self,new_status):
+        self.asset_status=new_status
+        
     #Checks whether the asset is available for use
     #Returns true if the status is available and false otherwise
     def get_availability():
@@ -137,11 +140,33 @@ class Asset:
     def get_threshold(self)->str:
         return self.asset_threshold
     
+    def inventory_menu(assets):
+        print("Welcome to inventory: ")
+        user_choice=0
 
-   
-    
-    def low_stock(self):
-        return self.asset_quantity < self.asset_threshold
+        while(user_choice != 5):
+            user_choice=Asset.print_menu()
+
+            if user_choice == 1:
+                Asset.add_asset(assets)
+
+            if user_choice == 2:
+                Asset.list_assets(assets)
+
+            if user_choice == 3:
+                Asset.update_status(assets)
+            
+            if user_choice == 4:
+                Asset.set_threshold(assets)
+                
+
+            
+
+
+            
+
+
+        
     
    
 
