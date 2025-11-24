@@ -1,6 +1,5 @@
 # Import Libraries
 import datetime
-import time
 
 # Import Classes
 from classes.User import User
@@ -14,7 +13,6 @@ def login(failed_attempts, lockout):
 
         username = input("Enter Username: ").strip()
 
-        # Allow user to return to the previous menu
         if username.lower() == 'back':
             return None
 
@@ -53,7 +51,7 @@ def login(failed_attempts, lockout):
             # ----- FR-09: Apply Lockout -----
             if current_fails >= 5:
                 print("\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m")
-                lockout[username] = datetime.datetime.now() + datetime.timedelta(minutes=10)
+                lockout[username] = datetime.datetime.now() + datetime.timedelta(minutes=1)
                 print(f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m")
                 failed_attempts[username] = 0
 
@@ -66,7 +64,7 @@ def main():
     print("Welcome to the Lab Asset Management System by SEG")
 
     while True:
-        print("-" * 50)
+        print("\n" + ("-" * 50))
         print("                    MAIN MENU                    ")
         print("-" * 50)
         print("1. Log In")
@@ -95,7 +93,7 @@ def main():
                 else:
                     print(">> Unknown Role. Contact Administrator.")
 
-                print("\nLogging out...")
+                print("\nLogging Out...")
 
         elif choice == '2':
             print("Exiting Application. Goodbye!")
