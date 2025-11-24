@@ -17,27 +17,84 @@ class Asset:
     asset_threshold=None
 
     #constructor
-    def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity,asset_threshold):
+    def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity):
         self.asset_id=asset_id
         self.asset_name=asset_name
         self.asset_status=asset_status
         self.asset_type=asset_type
         self.asset_location=asset_location
         self.asset_quantity=asset_quantity
-        self.asset_threshold=asset_threshold
+        self.asset_threshold=0
 
     #Methods:
+
 
     #Adds a asset to the system.
     #Parms: Location of the asset
     def add_asset(assets):
+        id=input("Enter Asset ID: ")
+        name=input("Enter Asset Name: ")
+        status=input("Enter Status: ")
+        location=input("Enter Asset Location: ")
+        quantity_num=input("Enter quatity")
+
+        newAsset=Asset(id,name,location,type,quantity_num)
+        assets.append(newAsset)
+        print("Asset added successfully!")
+
+
     
     #prints out the menu to select what to do:
-    def change_threshold(threshold):
+    def change_threshold(self,threshold):
+        self.asset_threshold=threshold
+
     def list_assets(assets):
-    def print_menu()->int:
+        if not assets:
+            print("No assets in inventory")
+            return
+        
+        print("--- Asset Inventory ---")
+
+        for a in assets:
+            print("ID: " + a.get_asset_id())
+            print("Name: "+a.get_asset_name())
+            print("Status: "+a.get_status())
+            print("Location: "+a.get_location())
+            print("Type: "+a.get_type())
+            print("Quantity: "+a.get_quantity())
+            print("Threshold: "+a.get_threshold())
+
+            if a.is_low_stock:
+                print("Status: LOW STOCK")
+                print("-----------------------------")
+
+    def print_menu():
+        print("--- Inventory Menu ---")
+        print("1. Add Asset")
+        print("2. List Assets")
+        print("3. Update Status")
+        print("4. Set thresold")
+        print("5. Exit")
+        user_choice=input("Enter your choice: ")
+
+        return user_choice
+    
     def set_threshold(assets):
-    def is_low_stock()->bool:
+        id=None 
+        threshold=None
+        id=input("Enter Asset ID to set threshold:  ")
+        threshold=input("Enter threshold value: ")
+
+        for a in assets:
+            if a.get_asset_id()==id:
+                a.change_threshold(threshold)
+                print("Threshold for asset "+id+" set to "+ threshold+)
+                return
+            
+    def is_low_stock(self)->bool:
+        return self.asset_quantity< self.asset_threshold
+    
+
     
     #update the current status of the asset
     #parms:the updated status string
@@ -79,6 +136,23 @@ class Asset:
     
     def get_threshold(self)->str:
         return self.asset_threshold
+    
+
+   
+    
+    def low_stock(self):
+        return self.asset_quantity < self.asset_threshold
+    
+   
+
+
+    
+
+
+
+
+
+
     
 
 
