@@ -1,55 +1,49 @@
-# import libraries
+# Import Libraries
 import datetime
 import time
 
-# class imports
+# Import Classes
 from classes.User import User
 
 # ----- [Login] -----
-def login():
-    # State Tracking for FR-09
-    failed_attempts = {}
-    lockout_end_times = {}
+def login(failed_attempts, lockout):
 
     while True:
         print("\n----- [SYSTEM LOGIN] -----")
+        print("Type 'back' to Return to Main Menu")
 
         username = input("Enter Username: ").strip()
 
-        if username.lower() == 'exit':
+        # Allow user to return to the previous menu
+        if username.lower() == 'back':
             return None
 
         # ----- FR-09: Check Lockout Status -----
-        if username in lockout_end_times:
+        if username in lockout:
             now = datetime.datetime.now()
-            if now < lockout_end_times[username]:
-                # Calculate Remaining Minutes
-                remaining = int((lockout_end_times[username] - now).total_seconds() // 60) + 1
-                print(f"\n\033[31m[ACCESS DENIED] Account Locked Due to Excessive Failures.\033[0m")
-                print(f"Please Try Again in {remaining} Minutes.")
-                continue # Skip to Next Loop Iteration
+            if now < lockout[username]:
+                remaining = int((lockout[username] - now).total_seconds() // 60) + 1
+                print(f"\n\033[31m[ACCESS DENIED] Account Locked. Try again in {remaining} Minutes.\033[0m")
+                continue
             else:
-                # Lockout Expired, Clean up
-                del lockout_end_times[username]
+                # Lockout Expired
+                del lockout[username]
                 failed_attempts[username] = 0
 
         password = input("Enter Password: ").strip()
 
         # ----- Attempt Authentication -----
-        # Use the User Class to Check the JSON file
         authenticated_user = User.login_user(username, password)
 
         if authenticated_user:
             # SUCCESS
             print(f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m")
-            print(f"Identified as: [{authenticated_user.get_role()}]")
 
-            # Reset counters
+            # Reset counters on success
             failed_attempts[username] = 0
             return authenticated_user
         else:
             # FAILURE
-            # Initialize or Increment Failure Count
             current_fails = failed_attempts.get(username, 0) + 1
             failed_attempts[username] = current_fails
 
@@ -59,43 +53,56 @@ def login():
             # ----- FR-09: Apply Lockout -----
             if current_fails >= 5:
                 print("\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m")
-
-                # Set Lock Expiry (Now + 10 mins)
-                lockout_end_times[username] = datetime.datetime.now() + datetime.timedelta(minutes=10)
-
-                # FR-09 Notification
+                lockout[username] = datetime.datetime.now() + datetime.timedelta(minutes=10)
                 print(f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m")
-
-                # Reset Attempts so Logic Holds Cleanly After Lock Expires
                 failed_attempts[username] = 0
 
 # ----- [Main] -----
 def main():
-    # Display Header
+    failed_attempts = {}
+    lockout = {}
+
     print(f"Current Date: {datetime.datetime.now().strftime('%c')}")
     print("Welcome to the Lab Asset Management System by SEG")
-    print("-" * 50)
 
-    current_user = login()
+    while True:
+        print("-" * 50)
+        print("                    MAIN MENU                    ")
+        print("-" * 50)
+        print("1. Log In")
+        print("2. Exit Application")
+        print("-" * 50)
 
-    # User Typed 'exit'
-    if current_user is None:
-        print("Exiting Application. Goodbye!")
-        return
+        choice = input("Select an Option (1-2): ").strip()
 
-    role = current_user.get_role()
+        if choice == '1':
+            current_user = login(failed_attempts, lockout)
 
-    if role == "Research Student":
-        print(">> Loading Student Menu...")
+            if current_user:
+                role = current_user.get_role()
+                print(f"Identified as: [{role}]")
 
-    elif role == "Lab Asset Manager":
-        print(">> Loading Manager Dashboard...")
+                # --- Role Routing ---
+                if role == "Research Student":
+                    print(">> Loading Student Menu... (Press Enter to Log Out)")
+                    input() # Placeholder
+                elif role == "Lab Asset Manager":
+                    print(">> Loading Manager Dashboard... (Press Enter to Log Out)")
+                    input() # Placeholder
+                elif role == "Faculty Researcher":
+                    print(">> Loading Faculty Dashboard... (Press Enter to Log Out)")
+                    input() # Placeholder
+                else:
+                    print(">> Unknown Role. Contact Administrator.")
 
-    elif role == "Faculty Researcher":
-        print(">> Loading Faculty Dashboard...")
+                print("\nLogging out...")
 
-    else:
-        print(">> Unknown Role. Contact Administrator.")
+        elif choice == '2':
+            print("Exiting Application. Goodbye!")
+            break
+
+        else:
+            print("\033[31mInvalid Selection. Please Enter 1 or 2.\033[0m")
 
 if __name__ == "__main__":
     main()
