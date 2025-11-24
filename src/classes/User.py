@@ -19,7 +19,7 @@ class User:
 
     # ----- [Methods] -----
     @staticmethod
-    def login(username, password, json_file='users.json'):
+    def login_user(username, password, json_file='data/users.json'):
         try:
             with open(json_file, 'r') as f:
                 users = json.load(f)
