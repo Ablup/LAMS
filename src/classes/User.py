@@ -29,7 +29,6 @@ class User:
                     return User(user_data['username'], user_data['password'], user_data['role'])
 
             # if no match
-            print("Invalid Username or Password.")
             return None
 
         except FileNotFoundError:

@@ -25,7 +25,7 @@ def login():
             if now < lockout_end_times[username]:
                 # Calculate Remaining Minutes
                 remaining = int((lockout_end_times[username] - now).total_seconds() // 60) + 1
-                print(f"\n[ACCESS DENIED] Account Locked Due to Excessive Failures.")
+                print(f"\n\033[31m[ACCESS DENIED] Account Locked Due to Excessive Failures.\033[0m")
                 print(f"Please Try Again in {remaining} Minutes.")
                 continue # Skip to Next Loop Iteration
             else:
@@ -41,7 +41,7 @@ def login():
 
         if authenticated_user:
             # SUCCESS
-            print(f"\nLogin Successful! Welcome, {authenticated_user.get_username()}.")
+            print(f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m")
             print(f"Identified as: [{authenticated_user.get_role()}]")
 
             # Reset counters
@@ -53,18 +53,18 @@ def login():
             current_fails = failed_attempts.get(username, 0) + 1
             failed_attempts[username] = current_fails
 
-            print(f"\n[ERROR] Invalid Username or Password.")
+            print(f"\n\033[31m[ERROR] Invalid Username or Password.\033[0m")
             print(f"Attempt {current_fails} of 5.")
 
             # ----- FR-09: Apply Lockout -----
             if current_fails >= 5:
-                print("[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.")
+                print("\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m")
 
                 # Set Lock Expiry (Now + 10 mins)
                 lockout_end_times[username] = datetime.datetime.now() + datetime.timedelta(minutes=10)
 
                 # FR-09 Notification
-                print(f"[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.")
+                print(f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m")
 
                 # Reset Attempts so Logic Holds Cleanly After Lock Expires
                 failed_attempts[username] = 0
