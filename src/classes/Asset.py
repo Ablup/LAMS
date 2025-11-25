@@ -23,101 +23,18 @@ class Asset:
         self.asset_status=asset_status
         self.asset_type=asset_type
         self.asset_location=asset_location
-        self.asset_quantity=asset_quantity
+        self.asset_quantity= int(asset_quantity)
         self.asset_threshold=0
 
-    #Methods:
 
-
-    #Adds a asset to the system.
-    #Parms: Location of the asset
-    def add_asset(assets):
-        id=input("Enter Asset ID: ")
-        name=input("Enter Asset Name: ")
-        status=input("Enter Status: ")
-        location=input("Enter Asset Location: ")
-        quantity_num=input("Enter quatity")
-
-        newAsset=Asset(id,name,location,type,quantity_num)
-        assets.append(newAsset)
-        print("Asset added successfully!")
-
-
-    
-    #prints out the menu to select what to do:
-    def change_threshold(self,threshold):
-        self.asset_threshold=threshold
-
-    def list_assets(assets):
-        if not assets:
-            print("No assets in inventory")
-            return
-        
-        print("--- Asset Inventory ---")
-
-        for a in assets:
-            print("ID: " + a.get_asset_id())
-            print("Name: "+a.get_asset_name())
-            print("Status: "+a.get_status())
-            print("Location: "+a.get_location())
-            print("Type: "+a.get_type())
-            print("Quantity: "+a.get_quantity())
-            print("Threshold: "+a.get_threshold())
-
-            if a.is_low_stock:
-                print("Status: LOW STOCK")
-                print("-----------------------------")
-
-    def print_menu():
-        print("--- Inventory Menu ---")
-        print("1. Add Asset")
-        print("2. List Assets")
-        print("3. Update Status")
-        print("4. Set thresold")
-        print("5. Exit")
-        user_choice=input("Enter your choice: ")
-
-        return user_choice
-    
-    def set_threshold(assets):
-        id=None 
-        threshold=None
-        id=input("Enter Asset ID to set threshold:  ")
-        threshold=input("Enter threshold value: ")
-
-        for a in assets:
-            if a.get_asset_id()==id:
-                a.change_threshold(threshold)
-                print("Threshold for asset "+id+" set to "+ threshold+)
-                return
-            
-    def is_low_stock(self)->bool:
-        return self.asset_quantity< self.asset_threshold
-    
-
-    
-    #update the current status of the asset
-    #parms:the updated status string
-    def update_asset_status(assets):
-        id=input("Enter Asset ID to update: ")
-        new_status=input("Enter new status: ")
-        for a in assets:
-            if a.get_asset_id()==id:
-                a.update_status(new_status)
-                print("Status for "+id+" updated to '"+new_status+"'.")
-
-
-    def update_status(self,new_status):
-        self.asset_status=new_status
-        
-    #Checks whether the asset is available for use
+     #Checks whether the asset is available for use
     #Returns true if the status is available and false otherwise
     def get_availability():
-
+        pass
     #Logs a maintence event when a asset is updated
     #param: the date the maintence was preformed
     def logMaintenance(data):
-    
+        pass
     #Getters
     def get_asset_id(self)->str:
         return self.asset_id
@@ -135,35 +52,201 @@ class Asset:
         return self.asset_type
 
     def get_quantity(self)->str:
-        return self.asset_quantity
+        return str(self.asset_quantity)
     
     def get_threshold(self)->str:
-        return self.asset_threshold
+        return str(self.asset_threshold)  
+
+    def change_threshold(self,threshold):
+        self.asset_threshold=threshold  
+
+    def is_low_stock(self)->bool:
+        return self.asset_quantity< self.asset_threshold 
+
+    def update_status(self,new_status):
+        self.asset_status=new_status   
+
+    #Methods:
+
+
+    #Adds a asset to the system.
+    #Parms: Location of the asset
+def add_asset(assets):
+    id=input("Enter Asset ID: ")
+    name=input("Enter Asset Name: ")
+    status=input("Enter Status: ")
+    location=input("Enter Asset Location: ")
+    quantity_num=input("Enter quatity: ")
+    asset_type = input("Enter Asset Type: ")
+
+    newAsset = Asset(id, name, status, asset_type, location, quantity_num)
+    assets.append(newAsset)
+    print("Asset added successfully!")
+
+
     
-    def inventory_menu(assets):
-        print("Welcome to inventory: ")
-        user_choice=0
+#prints out the menu to select what to do:
 
-        while(user_choice != 5):
-            user_choice=Asset.print_menu()
 
-            if user_choice == 1:
-                Asset.add_asset(assets)
+def list_assets(assets):
+    if not assets:
+        print("No assets in inventory")
+        return
+    
+    print("--- Asset Inventory ---")
 
-            if user_choice == 2:
-                Asset.list_assets(assets)
+    for a in assets:
+        print("ID: " + a.get_asset_id())
+        print("Name: "+a.get_asset_name())
+        print("Status: "+a.get_status())
+        print("Location: "+a.get_location())
+        print("Type: "+a.get_type())
+        print("Quantity: "+a.get_quantity())
+        print("Threshold: "+a.get_threshold())
 
-            if user_choice == 3:
-                Asset.update_status(assets)
+        if a.is_low_stock():
+            print("Status: LOW STOCK")
+            print("-----------------------------")
+
+def print_menu():
+    print("--- Inventory Menu ---")
+    print("1. Add Asset")
+    print("2. List Assets")
+    print("3. Update Status")
+    print("4. Set thresold")
+    print("6. Search Assets")
+    print("7. Exit")
+    user_choice=input("Enter your choice: ")
+
+    try:
+        return int(user_choice)
+    except ValueError:
+        return 0
+
+
+def search_assets(assets):
+    try:
+        print("Do you want to search for asset (1) or filter by category(2)? ", end="")
+        user_input = int(input())
+    except ValueError:
+        print("Invalid input.")
+        return
+
+    if user_input == 1:
+        search_term = input("Enter in search term: ")
+        is_found = False
+
+        for a in assets:
+            # Check if search term is in the asset name
+            if search_term in a.get_asset_name():
+                is_found = True
+                print(f"ID:       {a.get_asset_id()}")
+                print(f"Name:     {a.get_asset_name()}")
+                print(f"Status:   {a.get_status()}")
+                print(f"Location: {a.get_location()}")
+                print("-----------------------------")
+        
+        if not is_found:
+            print(f"Could not find a asset with the name {search_term}.")
+
+    elif user_input == 2:
+        print("What do you want to filter by?: ")
+        print("1.Filter by category")
+        print("2.Filter by Status")
+        
+        try:
+            filter_choice = int(input())
+        except ValueError:
+            return
+
+        if filter_choice == 1:
+            user_category = input("What type do you want to sort by? (software, equipment): ")
+            is_found_category = False
             
-            if user_choice == 4:
-                Asset.set_threshold(assets)
+            for a in assets:
+                if user_category in a.get_type():
+                    print(f"ID:       {a.get_asset_id()}")
+                    print(f"Name:     {a.get_asset_name()}")
+                    print(f"Status:   {a.get_status()}")
+                    print(f"Location: {a.get_location()}")
+                    print("-----------------------------")
+                    is_found_category = True
+            
+            if not is_found_category:
+                print(f"Could not find any assets with type {user_category}")
+
+        elif filter_choice == 2:
+            print("Which status do you want to sort by?: ")
+            print("Reserved, Available, Out of Service")
+            user_status = input()
+            is_found_status = False
+
+            for a in assets:
+                if user_status in a.get_status():
+                    print(f"ID:       {a.get_asset_id()}")
+                    print(f"Name:     {a.get_asset_name()}")
+                    print(f"Status:   {a.get_status()}")
+                    print(f"Location: {a.get_location()}")
+                    print("-----------------------------")
+                    is_found_status = True
+            
+            if not is_found_status:
+                print(f"Could not find any assets matching the status {user_status}")
+    else:
+        print("Invalid Input!")
+def set_threshold(assets):
+    id=None 
+    threshold=None
+    id=input("Enter Asset ID to set threshold:  ")
+    threshold=input("Enter threshold value: ")
+
+    for a in assets:
+        if a.get_asset_id()==id:
+            a.change_threshold(threshold)
+            print(f"Threshold for asset "+id+" set to "+ threshold)
+            return
+        
+
+
+
+
+#update the current status of the asset
+#parms:the updated status string
+def update_asset_status(assets):
+    id=input("Enter Asset ID to update: ")
+    new_status=input("Enter new status: ")
+    for a in assets:
+        if a.get_asset_id()==id:
+            a.update_status(new_status)
+            print("Status for "+id+" updated to '"+new_status+"'.")
+
+
+
+    
+
+
+def inventory_menu(assets):
+    print("Welcome to inventory: ")
+    user_choice=0
+
+    while(user_choice != 6):
+        user_choice=Asset.print_menu()
+
+        if user_choice == 1:
+            Asset.add_asset(assets)
+
+        if user_choice == 2:
+            Asset.list_assets(assets)
+
+        if user_choice == 3:
+            Asset.update_status(assets)
+        
+        if user_choice == 4:
+            Asset.set_threshold(assets)
                 
 
             
 
-
-            
 
 
         
