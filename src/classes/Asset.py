@@ -233,7 +233,7 @@ def update_asset_status(assets, role):
 
         print(f"\nChanging status of: {asset.asset_name}")
         print("1. Change Status to: Out of Service")
-        print("2. Change Status to: Running")
+        print("2. Change Status to: Available")
         print("3. Back\n")
 
             
@@ -250,7 +250,7 @@ def update_asset_status(assets, role):
             break
 
         elif new_status == 2:
-            asset.update_status("Running")
+            asset.update_status("Available")
             alerter.alert_type("Running", asset.get_asset_name())
             print("Status updated successfully!")
             break
