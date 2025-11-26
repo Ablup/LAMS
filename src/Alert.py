@@ -5,11 +5,11 @@ class Alert:
     def alert_type(self, status, item=None):
         """Sends the alert type"""
         if status == "low":
-            print("Inventory Low")
+            print("ALERT: Inventory Low")
             return self.send_low_alert(item)
         else:
-            print(f"Status changed to '{status}'")
-            return self.send_status_alert(status)
+            print(f"ALERT: Status changed to '{status}'")
+            return self.send_maintenance_alert(status)
         
 
 
@@ -19,19 +19,19 @@ class Alert:
         return low_message
     
 
-    def send_status_alert(self, status):
+    def send_maintenance_alert(self, status):
         """Sends status update alert"""
         def _expected_return():
             message = input("Enter reason: ")
             date = input("Expected return date: ")
-            time = input("Expected return time: ")
-            return f"{message}\n{date}\n{time}"
+            return f"{message}\n{date}\n"
 
-        title = print(f"System is currently: '{status}'")
+        title = print(f"ALERT: System is currently: '{status}'")
         if status == "Out of Service":
             print(_expected_return())
 
         return title
 
     def send_error_alert(self):
-        return "System is currently 'Out of Service', services will be back up shortly."
+        return "ALERT: System is currently 'Out of Service', services will be back up shortly."
+
