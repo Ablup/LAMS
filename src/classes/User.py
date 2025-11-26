@@ -1,3 +1,5 @@
+# Author: Solomon Batenhorst
+
 import json
 
 class User:
