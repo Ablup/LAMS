@@ -22,7 +22,7 @@ def login(failed_attempts, lockout):
             now = datetime.datetime.now()
             if now < lockout[username]:
                 remaining = int((lockout[username] - now).total_seconds() // 60) + 1
-                print(f"\n\033[31m[ACCESS DENIED] Account Locked. Try again in {remaining} Minutes.\033[0m")
+                print(f"\n\033[31m[ACCESS DENIED] Account Locked. Try Again in {remaining} Minutes.\033[0m")
                 continue
             else:
                 # Lockout Expired
@@ -38,7 +38,7 @@ def login(failed_attempts, lockout):
             # SUCCESS
             print(f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m")
 
-            # Reset counters on success
+            # Reset Counters on Success
             failed_attempts[username] = 0
             return authenticated_user
         else:
@@ -54,6 +54,7 @@ def login(failed_attempts, lockout):
                 print("\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m")
                 lockout[username] = datetime.datetime.now() + datetime.timedelta(minutes=1)
                 print(f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m")
+
                 failed_attempts[username] = 0
 
 # ----- [Main] -----
