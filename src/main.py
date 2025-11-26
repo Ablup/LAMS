@@ -4,7 +4,8 @@ import datetime
 # Import Classes
 from classes.User import User
 
-# ----- [Login] -----
+# -----[ Helper Functions] -----
+# Login
 def login(failed_attempts, lockout):
 
     while True:
