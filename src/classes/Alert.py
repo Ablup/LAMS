@@ -1,21 +1,37 @@
 class Alert:
-    def __init__(self, alert_id, is_read, title, message, alert_type):
-        self._alert_id = alert_id
-        self._is_read = is_read
-        self.title = title
-        self.message = message
-        self.alert_type = alert_type
+    def __init__(self):
+        pass
+    
+    def alert_type(self, status, item=None):
+        """Sends the alert type"""
+        if status == "low":
+            print("Inventory Low")
+            return self.send_low_alert(item)
+        else:
+            print(f"Status changed to '{status}'")
+            return self.send_status_alert(status)
+        
 
-    # Methods
-    def send_alert(self):
-        return None
 
-    def mark_as_read(self):
-        return None
+    def send_low_alert(self, item):
+        """Sends a low stock alert"""
+        low_message = print(f"{item}: is low in stock")
+        return low_message
+    
 
-    def dismiss(self):
-        return None
+    def send_status_alert(self, status):
+        """Sends status update alert"""
+        def _expected_return():
+            message = input("Enter reason: ")
+            date = input("Expected return date: ")
+            time = input("Expected return time: ")
+            return f"{message}\n{date}\n{time}"
 
-    def to_string(self)->str:
-        return "None"
+        title = print(f"System is currently: '{status}'")
+        if status == "Out of Service":
+            print(_expected_return())
 
+        return title
+
+    def send_error_alert(self):
+        return "System is currently 'Out of Service', services will be back up shortly."
