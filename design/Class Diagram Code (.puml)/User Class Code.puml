@@ -1,0 +1,12 @@
+@startuml
+class User {
+    -username: string
+    -password_hash: string
+    -role: string
+    
+    + login_user(username, password: string) class
+    + get_username() : string
+    + get_password() : string
+    + get_role() : string
+}
+@enduml
