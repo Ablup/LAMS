@@ -1,29 +1,73 @@
-@startuml
+@startuml 
+
 class User {
-
-}
-
-class Reservation {
-
+     -- Attributes --
+    -username: string
+    -password_hash: string
+    -role: string
 }
 
 class Asset {
+     -- Attributes --
+    - asset_id : string
+    - asset_name : string
+    - asset_type : string
+    - asset_status : string
+    - asset_location : string
+    - asset_quantity: integer
+    - asset_threshold: integer
+}
 
+class Reservation {
+      -- Attributes --
+    + reservation_maker : string
+    + time_start : string
+    + time_end : string
+    + booked_assets : list<Asset*>
+    + place : string
+    + alerts : list<Alert*>
 }
 
 class Log {
-
+    -- Attributes --
+    - log_id : string
+    - timestamp : string
+    - user_id : string
+    - description : string
 }
 
 class Alert {
-
+     -- Attributes --
+    - alert_id : int
+    + title : string
+    + message : string
+    + alert_type : string
 }
 
-User "1" -- "0..*" Reservation : manages
-User "1" -- "0..*" Alert : receives
-Reservation "1" -- "0..*" Asset : books
-Reservation "1" -- "0..*" Alert : creates
-Asset "0..*" -- "0..*" Log : recorded_in
-Log "0..*" -- "1" User : references
-Alert "0..*" -- "1" User : notifies
+class CLI as "Command Line Interface" {
+     -- Attributes --
+    - failed_attempts : dict<str, int>
+    - lockout : dict<str, datetime>
+}
+
+CLI <.. User : uses
+CLI <|.. Asset
+CLI <|.. Reservation
+CLI <|.. Log
+CLI <|.. Alert
+
+User "1" *-- "0..*" Reservation : creates
+User "1" o-- "0..*" Log : triggers
+
+Reservation "1" --> "1..*" Asset : updates
+Reservation "1" o-- "0..*" Log : creates
+Reservation "1" --> "0..*" Alert : uses
+
+Asset "1" o-- "0..*" Log : has
+
+Alert --> User : notifies
+Alert --> Reservation : prevents
+
+
 @enduml
+
