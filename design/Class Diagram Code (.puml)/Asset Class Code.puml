@@ -1,0 +1,36 @@
+@startuml
+class Asset {
+    - asset_id : string
+    - asset_name : string
+    - asset_type : string
+    - asset_status : string
+    - asset_location : string
+    - asset_quantity: integer
+    - asset_threshold: integer
+
+    -- Attribute Methods --
+    + get_availability() : bool
+    + logMaintenance(date: string) : void
+
+    -- Getters / Setters --
+    + get_asset_id() : string
+    + get_asset_name() : string
+    + get_status() : string
+    + get_location() : string
+    + get_type() : string
+    + get_quantity() : string
+    + get_threshold() : string
+    + change_threshold(threshold: string) : void
+    + is_low_stock() : bool
+    + update_status(new_status: string) : void
+
+    -- Inventory Management (static-style methods) --
+    + add_asset(assets: list<Asset>) : void
+    + list_assets(assets: list<Asset>) : void
+    + print_menu() : int
+    + search_assets(assets: list<Asset>) : void
+    + set_threshold(assets: list<Asset>) : void
+    + update_asset_status(assets: list<Asset>) : void
+    + inventory_menu(assets: list<Asset>) : void
+}
+@enduml
