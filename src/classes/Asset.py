@@ -229,7 +229,7 @@ def inventory_menu(assets):
     print("Welcome to inventory: ")
     user_choice=0
 
-    while(user_choice != 6):
+    while(user_choice != 5):
         user_choice=Asset.print_menu()
 
         if user_choice == 1:

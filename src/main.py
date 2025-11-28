@@ -3,6 +3,10 @@ import datetime
 
 # Import Classes
 from classes.User import User
+from classes.Alert import Alert
+from classes.Asset import Asset
+from classes.Reservation import Reservation
+from classes.Log import Log
 
 # -----[ Helper Functions] -----
 # Login
