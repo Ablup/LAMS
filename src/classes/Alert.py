@@ -30,7 +30,6 @@ class Alert:
         """Sends an alert that the user is locked out for 5 min"""
         return "ALERT: Your account is temporarily locked due to multiple unsuccesfful attempts to log in"
 
-
 # Low Stock Alert
     def send_low_alert(self, item):
         """Sends a low stock alert"""
