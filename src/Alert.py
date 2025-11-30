@@ -9,7 +9,7 @@ class Alert:
             return self.send_low_alert(item)
         else:
             print(f"ALERT: Status changed to '{status}'")
-            return self.send_maintenance_alert(status)
+            return self.send_status_alert(status)
         
 
 
@@ -19,8 +19,8 @@ class Alert:
         return low_message
     
 
-    def send_maintenance_alert(self, status):
-        """Sends status update alert"""
+    def send_status_alert(self, status):
+        """Sends status update alert for asset"""
         def _expected_return():
             message = input("Enter reason: ")
             date = input("Expected return date: ")
@@ -34,4 +34,6 @@ class Alert:
 
     def send_error_alert(self):
         return "ALERT: System is currently 'Out of Service', services will be back up shortly."
+
+
 
