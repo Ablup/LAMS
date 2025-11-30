@@ -1,0 +1,13 @@
+@startuml
+class Alert {
+    - alert_id : int
+    + title : string
+    + message : string
+    + alert_type : string
+
+    + send_alert() : void
+    + mark_as_read() : void
+    + dismiss() : void
+    + to_string() : string
+}
+@enduml
