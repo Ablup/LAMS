@@ -1,0 +1,34 @@
+@startuml
+class Reservation {
+      -- Attributes --
+    + reservation_maker : string
+    + time_start : string
+    + time_end : string
+    + booked_assets : list<Asset*>
+    + place : string
+    + alerts : list<Alert*>
+
+    -- Constructor --
+    + __init__(reservation_maker: string, time_start: string, time_end: string, location: string)
+
+    -- Getters --
+    + get_reservation_maker() : string
+    + get_time_start() : string
+    + get_time_end() : string
+    + get_location() : string
+    + get_alerts() : list<Alert*>
+    + get_booked_assets() : list<Asset*>
+
+    -- Setters --
+    + set_reservation_maker(user: string) : void
+    + set_time_start(time_start: string) : void
+    + set_time_end(time_end: string) : void
+    + set_place(location: string) : void
+    + set_alerts(alerts: list<Alert*>) : void
+    + set_booked_assets(assets: list<Asset*>) : void
+
+    -- Methods --
+    + make_reservation(reservation_maker: User*) : string
+    + set_reminder(current_owner: User*) : list<Alert*>
+}
+@enduml

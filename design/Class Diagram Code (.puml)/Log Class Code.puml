@@ -1,0 +1,15 @@
+@startuml
+class Log {
+    -- Attributes --
+    - log_id : string
+    - timestamp : string
+    - user_id : string
+    - description : string
+
+    -- Getters --
+    + get_log_id() : string
+    + get_timestamp() : string
+    + get_user_id() : string
+    + get_description() : string
+}
+@enduml

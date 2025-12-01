@@ -1,0 +1,93 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 80
+skinparam ranksep 140
+skinparam packageStyle rectangle
+
+title Entire Class Diagram
+
+' =======================
+'   INTERFACE COLUMN
+' =======================
+package "Interface Layer" {
+    interface "Command Line Interface" as CLI <<interface>>
+
+    class User <<entity>> {
+        -- Attributes --
+        - username : string
+        - password_hash : string
+        - role : string
+    }
+}
+
+
+' ======================================
+'   CORE SOFTWARE LAYER
+' ======================================
+package "Core Layer" {
+    class Reservation <<entity>> <<controller>> {
+        -- Attributes --
+        + reservation_maker : string
+        + time_start : string
+        + time_end : string
+        + booked_assets : list<Asset*>
+        + place : string
+        + alerts : list<Alert*>
+    }
+
+    class Asset <<entity>> <<controller>> {
+        -- Attributes --
+        - asset_id : string
+        - asset_name : string
+        - asset_type : string
+        - asset_status : string
+        - asset_location : string
+        - asset_quantity : int
+        - asset_threshold : int
+    }
+
+    class Alert <<entity>> <<controller>> {
+        -- Attributes --
+        - alert_id : int
+        + title : string
+        + message : string
+        + alert_type : string
+    }
+
+    class Log <<entity>> <<controller>> {
+        -- Attributes --
+        - log_id : string
+        - timestamp : string
+        - user_id : string
+        - description : string
+    }
+}
+
+
+
+' =======================
+'   RELATIONSHIPS
+' =======================
+
+top to bottom direction
+
+' ---- Realizations to the CLI interface ----
+User ..> CLI : Uses
+Reservation ..|> CLI
+Asset ..|> CLI
+Alert ..|> CLI
+Log ..|> CLI
+
+User "1" *-- "0..*" Reservation : creates
+User "1" o-- "0..*" Log : triggers
+
+Reservation "1" --> "1..*" Asset : updates
+Reservation "1" o-- "0..*" Log : creates
+Reservation "1" --> "0..*" Alert : uses
+
+Asset "1" o-- "0..*" Log : has
+
+Alert --> User : notifies
+Alert --> Reservation : prevents
+
+@enduml

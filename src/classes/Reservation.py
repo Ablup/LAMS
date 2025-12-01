@@ -2,6 +2,14 @@
 #Related User Stories:E1-UR-02,E2-UR-02,E2-UR-03,E6-UR-02,E6-UR-03
 #Purpose:The primary purpose of this class is to track when and what a user booked. This class keeps track for the time, date and place that a user booked. This class also keeps track of assets which are booked.  This class also checks to see if a user has permission to book an asset. 
 
+#importing user class, alert class, asset class, and main.py for menu purposes
+import src.main as main
+import sys as sys
+
+
+
+
+
 class Reservation:
     #all variables were public below
 
@@ -66,9 +74,62 @@ class Reservation:
         return
     
     #Methods
-    def make_reservation(reservation_maker):
+    def make_reservation(user,assets,reservations):
+    def cancel_reservation(user,reservations):
+    def list_user_reservations(user,reservations):
+    def list_all_reservations(user,reservations):
+    def set_reminders(user,assets,reservations):
+    
+    
+    
 
-    def set_reminder(current_owner):
+    
+    
+    def print_reservation_menu():
+        print("Would you like to:")
+        print("1.Book a reservation")
+        print("2.Cancel a reservation")
+        print("3.See all your current reservations")
+        print("4.See all current reservations")
+        print("5.Set reminders")
+        print("6.Return to main menu")
+        print("7.Exit the application")
+        
+        user_choice=input("Please enter your choice: ")
+        return user_choice
+    
+    def reservation_menu(current_user,assets,reservations):
+        print("Welcome to the reservation menu")
+        user_choice=0
+        while(user_choice!=5):
+            user_choice=Reservation.print_reservation_menu()
+            if user_choice==1:
+                Reservation.make_reservation(current_user,assets,reservations)
+            if user_choice==2:
+                Reservation.cancel_reservation(current_user,reservations)
+            if user_choice==3:
+                Reservation.list_user_reservations(current_user,reservations)
+            if user_choice==4:
+                if main.User.get_role()=="Lab Asset Manager":
+                    Reservation.list_all_reservations(current_user,reservations)
+                else:
+                    print("You are not the Lab Administrator!")
+                    print("Please choose another option")
+            if user_choice==5:
+                Reservation.set_reminders(current_user,assets,reservations)
+            if user_choice==6:
+                main.main
+            if user_choice==7:
+                sys.exit("Exiting Application. Goodbye!")
+            else:
+                print("Invalid option please try again!")
+
+            
+
+
+
+            
+        
     
 
     
