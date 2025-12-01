@@ -109,7 +109,7 @@ def list_assets(assets):
         print("Threshold: "+a.get_threshold())
 
         if a.is_low_stock():
-            alerter.alert_type("low", a.get_asset_name())
+            alerter.send_low_alert(a.get_asset_name())
 
 
 def print_menu():
@@ -247,13 +247,13 @@ def update_asset_status(assets, role):
             reason = input("Enter reason: ")
             expected = input("Expected return date: ")
             asset.update_status("Out of Service")
-            alerter.alert_type("Out of Service", reason, expected)
+            alerter.send_status_alert("Out of Service", reason, expected)
             print("Status updated successfully!")
             break
 
         elif new_status == 2:
             asset.update_status("Available")
-            alerter.alert_type("Running", asset.get_asset_name())
+            alerter.send_status_alert("Running", asset.get_asset_name())
             print("Status updated successfully!")
             break
     
@@ -280,46 +280,3 @@ def inventory_menu(assets):
         if user_choice == 4:
             Asset.set_threshold(assets)
                 
-
-if __name__ == "__main__":
-    assets = [
-        Asset("A1", "Microscope", "Available", "Equipment", "Lab 1", 5),
-        Asset("A2", "3D Printer", "Out of Service", "Equipment", "Lab 2", 1)
-    ]
-
-    print("\n--- TEST 1: Update A1 → Out of Service ---")
-    print("INPUTS to type:")
-    print("  A1")
-    print("  1")
-    print("  Lens cracked")
-    print("  March 10\n")
-    update_asset_status(assets, "Lab Asset Manager")
-    print("Updated Status:", assets[0].get_status())
-    print()
-
-    print("\n--- TEST 2: Update A2 → Available ---")
-    print("INPUTS to type:")
-    print("  A2")
-    print("  2\n")
-    update_asset_status(assets, "Lab Asset Manager")
-    print("Updated Status:", assets[1].get_status())
-    print()
-
-    print("\n--- TEST 3: Invalid ID ---")
-    print("INPUTS to type:")
-    print("  XYZ999\n")
-    update_asset_status(assets, "Lab Asset Manager")
-    print()
-
-    print("\n--- TEST 4: Non-manager attempts update ---")
-    update_asset_status(assets, "Research Student")
-    print()
-
-    print("\n--- TEST 5: Back Option ---")
-    print("INPUTS to type:")
-    print("  A1")
-    print("  3\n")
-    update_asset_status(assets, "Lab Asset Manager")
-    print()
-
-    print("\n===== END OF update_asset_status() ALERT TESTS =====\n")
