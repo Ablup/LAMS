@@ -1,60 +1,82 @@
-@startuml 
+@startuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 80
+skinparam ranksep 140
+skinparam packageStyle rectangle
 
-class User {
-     -- Attributes --
-    -username: string
-    -password_hash: string
-    -role: string
+title Entire Class Diagram
+
+' =======================
+'   INTERFACE COLUMN
+' =======================
+package "Interface Layer" {
+    interface "Command Line Interface" as CLI <<interface>>
+
+    class User <<entity>> {
+        -- Attributes --
+        - username : string
+        - password_hash : string
+        - role : string
+    }
 }
 
-class Asset {
-     -- Attributes --
-    - asset_id : string
-    - asset_name : string
-    - asset_type : string
-    - asset_status : string
-    - asset_location : string
-    - asset_quantity: integer
-    - asset_threshold: integer
+
+' ======================================
+'   CORE SOFTWARE LAYER
+' ======================================
+package "Core Layer" {
+    class Reservation <<entity>> <<controller>> {
+        -- Attributes --
+        + reservation_maker : string
+        + time_start : string
+        + time_end : string
+        + booked_assets : list<Asset*>
+        + place : string
+        + alerts : list<Alert*>
+    }
+
+    class Asset <<entity>> <<controller>> {
+        -- Attributes --
+        - asset_id : string
+        - asset_name : string
+        - asset_type : string
+        - asset_status : string
+        - asset_location : string
+        - asset_quantity : int
+        - asset_threshold : int
+    }
+
+    class Alert <<entity>> <<controller>> {
+        -- Attributes --
+        - alert_id : int
+        + title : string
+        + message : string
+        + alert_type : string
+    }
+
+    class Log <<entity>> <<controller>> {
+        -- Attributes --
+        - log_id : string
+        - timestamp : string
+        - user_id : string
+        - description : string
+    }
 }
 
-class Reservation {
-      -- Attributes --
-    + reservation_maker : string
-    + time_start : string
-    + time_end : string
-    + booked_assets : list<Asset*>
-    + place : string
-    + alerts : list<Alert*>
-}
 
-class Log {
-    -- Attributes --
-    - log_id : string
-    - timestamp : string
-    - user_id : string
-    - description : string
-}
 
-class Alert {
-     -- Attributes --
-    - alert_id : int
-    + title : string
-    + message : string
-    + alert_type : string
-}
+' =======================
+'   RELATIONSHIPS
+' =======================
 
-class CLI as "Command Line Interface" {
-     -- Attributes --
-    - failed_attempts : dict<str, int>
-    - lockout : dict<str, datetime>
-}
+top to bottom direction
 
-CLI <.. User : uses
-CLI <|.. Asset
-CLI <|.. Reservation
-CLI <|.. Log
-CLI <|.. Alert
+' ---- Realizations to the CLI interface ----
+User ..> CLI : Uses
+Reservation ..|> CLI
+Asset ..|> CLI
+Alert ..|> CLI
+Log ..|> CLI
 
 User "1" *-- "0..*" Reservation : creates
 User "1" o-- "0..*" Log : triggers
@@ -68,6 +90,4 @@ Asset "1" o-- "0..*" Log : has
 Alert --> User : notifies
 Alert --> Reservation : prevents
 
-
 @enduml
-
