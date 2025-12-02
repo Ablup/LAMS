@@ -15,7 +15,7 @@ class Alert:
 
     def send_low_alert(self, item):
         """Sends a low stock alert"""
-        low_message = print(f"{item}: is low in stock")
+        low_message = print(f"ALERT: {item}: is low in stock")
         return low_message
     
 

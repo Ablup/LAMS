@@ -6,6 +6,10 @@
 #   E4-UR-02
 #   E4-UR-03
 
+from Alert import Alert
+alerter = Alert()
+
+
 class Asset:
     #the following variables were private in C++
     asset_id=None
@@ -27,6 +31,10 @@ class Asset:
         self.asset_quantity= int(asset_quantity)
         self.asset_threshold=0
 
+        self.maintenance_reason = ""
+        self.return_date = ""
+
+
 
      #Checks whether the asset is available for use
     #Returns true if the status is available and false otherwise
@@ -34,7 +42,7 @@ class Asset:
         pass
     #Logs a maintence event when a asset is updated
     #param: the date the maintence was preformed
-    def logMaintenance(data):
+    def log_maintenance(self, data):
         pass
     #Getters
     def get_asset_id(self)->str:
@@ -79,7 +87,13 @@ class Asset:
 
     #Adds a asset to the system.
     #Parms: Location of the asset
-def add_asset(assets):
+def add_asset(assets,role):
+
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
+
+
     id=input("Enter Asset ID: ")
     name=input("Enter Asset Name: ")
     status=input("Enter Status: ")
@@ -91,9 +105,66 @@ def add_asset(assets):
     assets.append(newAsset)
     print("Asset added successfully!")
 
+<<<<<<< HEAD
 
     
 #prints out the menu to select what to do:
+=======
+def delete_asset(assets,role):
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
+
+
+    del_asset = input("Which Asset do you want to delete?(Enter ID): ")
+    is_found = False
+
+    for a in assets:
+            # Check if search term is in the asset name
+            if del_asset in a.get_asset_id():
+                assets.remove(a)
+                is_found = True
+                print("Deleted" + del_asset)
+                break
+    if(is_found == False):
+       print("Could not find" + del_asset)            
+
+
+
+def edit_asset(assets,role):
+
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
+
+    edit_asset = input("Which Asset do you want to edit?: ")
+    is_found = False
+
+    for a in assets:
+            # Check if search term is in the asset name
+            if edit_asset in a.get_asset_id():
+                print("Editing asset: " + a.get_asset_name())
+
+                print("Enter New Name:")
+                a.asset_name = input()
+
+                print("Enter New Status:")
+                a.asset_status = input()
+
+                print("Enter New Type:")
+                a.asset_type = input()
+
+                print("Enter New Location:")
+                a.asset_location = input()
+
+                print("Enter New Quantity:")
+                a.asset_quantity = int(input()) 
+
+                print("Asset updated successfully.")
+                break
+    if(is_found == False):
+       print("Could not find" + edit_asset)          
+>>>>>>> 73277fe481fca432768d83247f3b7319068157f1
 
 
 def list_assets(assets):
@@ -113,8 +184,8 @@ def list_assets(assets):
         print("Threshold: "+a.get_threshold())
 
         if a.is_low_stock():
-            print("Status: LOW STOCK")
-            print("-----------------------------")
+            alerter.send_low_alert(a.get_asset_name())
+
 
 def print_menu():
     print("--- Inventory Menu ---")
@@ -202,7 +273,18 @@ def search_assets(assets):
                 print(f"Could not find any assets matching the status {user_status}")
     else:
         print("Invalid Input!")
+<<<<<<< HEAD
 def set_threshold(assets):
+=======
+
+def set_threshold(assets,role):
+
+
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
+
+>>>>>>> 73277fe481fca432768d83247f3b7319068157f1
     id=None 
     threshold=None
     id=input("Enter Asset ID to set threshold:  ")
@@ -211,6 +293,7 @@ def set_threshold(assets):
     for a in assets:
         if a.get_asset_id()==id:
             a.change_threshold(threshold)
+<<<<<<< HEAD
             print(f"Threshold for asset "+id+" set to "+ threshold)
             return
         
@@ -218,22 +301,71 @@ def set_threshold(assets):
 
 
 
+=======
+            print(f"Threshold for asset {id} set to: {threshold}")
+            return
+        
+
+>>>>>>> 73277fe481fca432768d83247f3b7319068157f1
 #update the current status of the asset
 #parms:the updated status string
-def update_asset_status(assets):
-    id=input("Enter Asset ID to update: ")
-    new_status=input("Enter new status: ")
-    for a in assets:
-        if a.get_asset_id()==id:
-            a.update_status(new_status)
-            print("Status for "+id+" updated to '"+new_status+"'.")
-
-
-
+def update_asset_status(assets, role):
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
     
+    while True:
+        id = input("Enter Asset ID to update: ")
+
+        asset = None
+        for a in assets:
+            if a.get_asset_id() == id:
+                asset = a
+                break
+
+        if asset is None:
+            print("Asset not found.")
+            return
+
+        print(f"\nChanging status of: {asset.asset_name}")
+        print("1. Change Status to: Out of Service")
+        print("2. Change Status to: Available")
+        print("3. Back\n")
+
+            
+        try:
+            new_status = int(input("Enter choice: "))
+        except ValueError:
+            print("Not a valid choice.")
+            return
+
+        if new_status == 1:
+            reason = input("Enter reason: ")
+            expected = input("Expected return date: ")
+            asset.update_status("Out of Service")
+
+            asset.maintenance_reason = reason
+            asset.return_date = expected
+
+            alerter.send_status_alert("Out of Service", reason, expected)
+            print("Status updated successfully!")
+            break
+
+        elif new_status == 2:
+            asset.update_status("Available")
+
+            asset.maintenance_reason = ""
+            asset.return_date = ""
+
+            alerter.send_status_alert("Running", asset.get_asset_name())
+            print("Status updated successfully!")
+            break
+    
+        elif new_status == 3:
+            continue
 
 
-def inventory_menu(assets):
+def inventory_menu(assets,role):
     print("Welcome to inventory: ")
     user_choice=0
 
@@ -241,6 +373,7 @@ def inventory_menu(assets):
         user_choice=Asset.print_menu()
 
         if user_choice == 1:
+<<<<<<< HEAD
             Asset.add_asset(assets)
 
         if user_choice == 2:
@@ -248,10 +381,31 @@ def inventory_menu(assets):
 
         if user_choice == 3:
             Asset.update_status(assets)
+=======
+            add_asset(assets,role)
+        elif user_choice == 2:
+            list_assets(assets)
+        elif user_choice == 3:
+            update_asset_status(assets,role) 
+        elif user_choice == 4:
+            set_threshold(assets,role)
+        elif user_choice == 5:
+            search_assets(assets)
+        elif user_choice == 6:
+            edit_asset(assets,role)
+        elif user_choice == 7:
+            delete_asset(assets,role)
+        elif user_choice == 8:
+            print("Exiting...")
+            break
+        else:
+            print("Invalid selection, please try again.")
+>>>>>>> 73277fe481fca432768d83247f3b7319068157f1
         
         if user_choice == 4:
             Asset.set_threshold(assets)
                 
+<<<<<<< HEAD
 
 
 #group of functions to help with reservations
@@ -322,3 +476,5 @@ def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities
     
 
     
+=======
+>>>>>>> 73277fe481fca432768d83247f3b7319068157f1
