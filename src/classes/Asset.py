@@ -6,6 +6,10 @@
 #   E4-UR-02
 #   E4-UR-03
 
+from Alert import Alert
+alerter = Alert()
+
+
 class Asset:
     #the following variables were private in C++
     asset_id=None
@@ -36,7 +40,7 @@ class Asset:
         return False
     #Logs a maintence event when a asset is updated
     #param: the date the maintence was preformed
-    def logMaintenance(data):
+    def log_maintenance(self, data):
         pass
     #Getters
     def get_asset_id(self)->str:
@@ -149,8 +153,8 @@ def list_assets(assets):
         print("Threshold: "+a.get_threshold())
 
         if a.is_low_stock():
-            print("Status: LOW STOCK")
-            print("-----------------------------")
+            alerter.send_low_alert(a.get_asset_name())
+
 
 def print_inventory_menu():
     print("--- Inventory Menu ---")
@@ -249,25 +253,59 @@ def set_threshold(assets):
 
     for a in assets:
         if a.get_asset_id()==id:
-            a.change_threshold(int(threshold))
-            print("Threshold for asset "+id+" set to "+ threshold)
+            a.change_threshold(threshold)
+            print(f"Threshold for asset {id} set to: {threshold}")
             return
         
 
-
 #update the current status of the asset
 #parms:the updated status string
-def update_asset_status(assets):
-    id=input("Enter Asset ID to update: ")
-    new_status=input("Enter new status: ")
-    for a in assets:
-        if a.get_asset_id()==id:
-            a.update_status(new_status)
-            print("Status for "+id+" updated to '"+new_status+"'.")
-
-
-
+def update_asset_status(assets, role):
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
     
+    while True:
+        id = input("Enter Asset ID to update: ")
+
+        asset = None
+        for a in assets:
+            if a.get_asset_id() == id:
+                asset = a
+                break
+
+        if asset is None:
+            print("Asset not found.")
+            return
+
+        print(f"\nChanging status of: {asset.asset_name}")
+        print("1. Change Status to: Out of Service")
+        print("2. Change Status to: Available")
+        print("3. Back\n")
+
+            
+        try:
+            new_status = int(input("Enter choice: "))
+        except ValueError:
+            print("Not a valid choice.")
+            return
+
+        if new_status == 1:
+            reason = input("Enter reason: ")
+            expected = input("Expected return date: ")
+            asset.update_status("Out of Service")
+            alerter.send_status_alert("Out of Service", reason, expected)
+            print("Status updated successfully!")
+            break
+
+        elif new_status == 2:
+            asset.update_status("Available")
+            alerter.send_status_alert("Running", asset.get_asset_name())
+            print("Status updated successfully!")
+            break
+    
+        elif new_status == 3:
+            continue
 
 
 def inventory_menu(assets):
@@ -297,5 +335,6 @@ def inventory_menu(assets):
         else:
             print("Invalid selection, please try again.")
         
+        if user_choice == 4:
+            Asset.set_threshold(assets)
                 
-

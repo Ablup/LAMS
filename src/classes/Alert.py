@@ -33,7 +33,7 @@ class Alert:
     @staticmethod
     def send_low_alert(item):
         """Sends a low stock alert"""
-        low_message = print(f"{item}: is low in stock")
+        low_message = print(f"ALERT: {item}: is low in stock")
         return low_message
     
 # Asset Status Alert
