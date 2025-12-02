@@ -4,6 +4,7 @@
 
 #importing user class, alert class, asset class, and main.py for menu purposes
 import src.main as main
+from classes.Log import Log
 import sys as sys
 
 
@@ -22,7 +23,7 @@ class Reservation:
     alerts=[]#This is a list of pointers to the Alerts that a person who the made reservation has set up to remind themselves about timing and other important stuff about their reservation 
 
     #Constructors
-    def __init__(self,reservation_maker, time_start, time_end,location)
+    def __init__(self,reservation_maker, time_start, time_end,location):
         self.reservation_maker=reservation_maker
         self.time_start=time_start
         self.time_end=time_end
@@ -79,6 +80,7 @@ class Reservation:
     def list_user_reservations(user,reservations):
     def list_all_reservations(user,reservations):
     def set_reminders(user,assets,reservations):
+
     
     
     
@@ -105,6 +107,11 @@ class Reservation:
             user_choice=Reservation.print_reservation_menu()
             if user_choice==1:
                 Reservation.make_reservation(current_user,assets,reservations)
+                # if reservation is made successfully, log it
+                # log = Log()
+                # log.record_reservation_log(current_user, new_res) 
+                    # this is if make_reservation returns the new reservation 
+                    # but no worries if not do what is easier and let me know - Abram
             if user_choice==2:
                 Reservation.cancel_reservation(current_user,reservations)
             if user_choice==3:
