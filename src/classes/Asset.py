@@ -19,6 +19,7 @@ class Asset:
     asset_location=None
     asset_quantity=None
     asset_threshold=None
+    
 
     #constructor
     def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity):
@@ -29,6 +30,7 @@ class Asset:
         self.asset_location=asset_location
         self.asset_quantity= int(asset_quantity)
         self.asset_threshold=0
+        reservation_end_datetimes=[]
 
 
      #Checks whether the asset is available for use
@@ -337,3 +339,5 @@ def inventory_menu(assets):
         
         if user_choice == 4:
             Asset.set_threshold(assets)
+
+
