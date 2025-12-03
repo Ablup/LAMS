@@ -19,7 +19,6 @@ class Asset:
     asset_location=None
     asset_quantity=None
     asset_threshold=None
-    reservation_end_datetimes=[]
 
     #constructor
     def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity):
@@ -31,15 +30,14 @@ class Asset:
         self.asset_quantity= int(asset_quantity)
         self.asset_threshold=0
 
-        self.maintenance_reason = ""
-        self.return_date = ""
-
-
 
      #Checks whether the asset is available for use
     #Returns true if the status is available and false otherwise
-    def get_availability():
-        pass
+    def get_availability(self)->bool:
+        if(self.asset_status == "Available"):
+            return True
+        
+        return False
     #Logs a maintence event when a asset is updated
     #param: the date the maintence was preformed
     def log_maintenance(self, data):
@@ -55,7 +53,7 @@ class Asset:
         return self.asset_status
     
     def get_location(self)->str:
-        return self.asset_type
+        return self.asset_location
     
     def get_type(self)->str:
         return self.asset_type
@@ -73,51 +71,28 @@ class Asset:
         return self.asset_quantity< self.asset_threshold 
 
     def update_status(self,new_status):
-        self.asset_status=new_status  
-    
-    def subtract_quantity(self,quantity):
-        self.asset_quantity=self.asset_quantity-quantity
-        
-        
+        self.asset_status=new_status   
 
-    def set_reservation_end(self,reservation_end_date):
-        self.reservation_end_datetimes.append(reservation_end_date)
     #Methods:
 
 
     #Adds a asset to the system.
     #Parms: Location of the asset
-def add_asset(assets,role):
-
-    if role != "Lab Asset Manager":
-        print("Permission Denied!")
-        return
-
-
+def add_asset(assets):
     id=input("Enter Asset ID: ")
     name=input("Enter Asset Name: ")
     status=input("Enter Status: ")
     location=input("Enter Asset Location: ")
-    quantity_num=input("Enter quantity: ")
+    quantity_num=input("Enter quatity: ")
     asset_type = input("Enter Asset Type: ")
 
     newAsset = Asset(id, name, status, asset_type, location, quantity_num)
     assets.append(newAsset)
     print("Asset added successfully!")
 
-<<<<<<< HEAD
-
-    
-#prints out the menu to select what to do:
-=======
-def delete_asset(assets,role):
-    if role != "Lab Asset Manager":
-        print("Permission Denied!")
-        return
-
-
+def delete_asset(assets):
     del_asset = input("Which Asset do you want to delete?(Enter ID): ")
-    is_found = False
+    is_found = False;
 
     for a in assets:
             # Check if search term is in the asset name
@@ -131,12 +106,7 @@ def delete_asset(assets,role):
 
 
 
-def edit_asset(assets,role):
-
-    if role != "Lab Asset Manager":
-        print("Permission Denied!")
-        return
-
+def edit_asset(assets):
     edit_asset = input("Which Asset do you want to edit?: ")
     is_found = False
 
@@ -164,7 +134,6 @@ def edit_asset(assets,role):
                 break
     if(is_found == False):
        print("Could not find" + edit_asset)          
->>>>>>> 73277fe481fca432768d83247f3b7319068157f1
 
 
 def list_assets(assets):
@@ -187,14 +156,16 @@ def list_assets(assets):
             alerter.send_low_alert(a.get_asset_name())
 
 
-def print_menu():
+def print_inventory_menu():
     print("--- Inventory Menu ---")
     print("1. Add Asset")
     print("2. List Assets")
     print("3. Update Status")
     print("4. Set thresold")
-    print("6. Search Assets")
-    print("7. Exit")
+    print("5. Search Assets")
+    print("6. Edit Asset")
+    print("7. Delete Asset")
+    print("8. Exit")
     user_choice=input("Enter your choice: ")
 
     try:
@@ -219,14 +190,14 @@ def search_assets(assets):
             # Check if search term is in the asset name
             if search_term in a.get_asset_name():
                 is_found = True
-                print(f"ID:       {a.get_asset_id()}")
-                print(f"Name:     {a.get_asset_name()}")
-                print(f"Status:   {a.get_status()}")
-                print(f"Location: {a.get_location()}")
+                print("ID:       " + str(a.get_asset_id()))
+                print("Name:     " + a.get_asset_name())
+                print("Status:   " + a.get_status())
+                print("Location: " + a.get_location())
                 print("-----------------------------")
         
         if not is_found:
-            print(f"Could not find a asset with the name {search_term}.")
+            print("Could not find a asset with the name " + search_term)
 
     elif user_input == 2:
         print("What do you want to filter by?: ")
@@ -244,15 +215,15 @@ def search_assets(assets):
             
             for a in assets:
                 if user_category in a.get_type():
-                    print(f"ID:       {a.get_asset_id()}")
-                    print(f"Name:     {a.get_asset_name()}")
-                    print(f"Status:   {a.get_status()}")
-                    print(f"Location: {a.get_location()}")
+                    print("ID:       " + str(a.get_asset_id()))
+                    print("Name:     " + a.get_asset_name())
+                    print("Status:   " + a.get_status())
+                    print("Location: " + a.get_location())
                     print("-----------------------------")
                     is_found_category = True
             
             if not is_found_category:
-                print(f"Could not find any assets with type {user_category}")
+                print("Could not find any assets with type " + user_category)
 
         elif filter_choice == 2:
             print("Which status do you want to sort by?: ")
@@ -262,29 +233,19 @@ def search_assets(assets):
 
             for a in assets:
                 if user_status in a.get_status():
-                    print(f"ID:       {a.get_asset_id()}")
-                    print(f"Name:     {a.get_asset_name()}")
-                    print(f"Status:   {a.get_status()}")
-                    print(f"Location: {a.get_location()}")
+                    print("ID:       " + str(a.get_asset_id()))
+                    print("Name:     " + a.get_asset_name())
+                    print("Status:   " + a.get_status())
+                    print("Location: " + a.get_location())
                     print("-----------------------------")
                     is_found_status = True
             
             if not is_found_status:
-                print(f"Could not find any assets matching the status {user_status}")
+                print("Could not find any assets matching the status " + user_status)
     else:
         print("Invalid Input!")
-<<<<<<< HEAD
+
 def set_threshold(assets):
-=======
-
-def set_threshold(assets,role):
-
-
-    if role != "Lab Asset Manager":
-        print("Permission Denied!")
-        return
-
->>>>>>> 73277fe481fca432768d83247f3b7319068157f1
     id=None 
     threshold=None
     id=input("Enter Asset ID to set threshold:  ")
@@ -293,20 +254,10 @@ def set_threshold(assets,role):
     for a in assets:
         if a.get_asset_id()==id:
             a.change_threshold(threshold)
-<<<<<<< HEAD
-            print(f"Threshold for asset "+id+" set to "+ threshold)
-            return
-        
-
-
-
-
-=======
             print(f"Threshold for asset {id} set to: {threshold}")
             return
         
 
->>>>>>> 73277fe481fca432768d83247f3b7319068157f1
 #update the current status of the asset
 #parms:the updated status string
 def update_asset_status(assets, role):
@@ -343,20 +294,12 @@ def update_asset_status(assets, role):
             reason = input("Enter reason: ")
             expected = input("Expected return date: ")
             asset.update_status("Out of Service")
-
-            asset.maintenance_reason = reason
-            asset.return_date = expected
-
             alerter.send_status_alert("Out of Service", reason, expected)
             print("Status updated successfully!")
             break
 
         elif new_status == 2:
             asset.update_status("Available")
-
-            asset.maintenance_reason = ""
-            asset.return_date = ""
-
             alerter.send_status_alert("Running", asset.get_asset_name())
             print("Status updated successfully!")
             break
@@ -365,116 +308,32 @@ def update_asset_status(assets, role):
             continue
 
 
-def inventory_menu(assets,role):
+def inventory_menu(assets):
     print("Welcome to inventory: ")
     user_choice=0
 
-    while(user_choice != 5):
-        user_choice=Asset.print_menu()
+    while True:
+        user_choice = print_inventory_menu()
 
         if user_choice == 1:
-<<<<<<< HEAD
-            Asset.add_asset(assets)
-
-        if user_choice == 2:
-            Asset.list_assets(assets)
-
-        if user_choice == 3:
-            Asset.update_status(assets)
-=======
-            add_asset(assets,role)
+            add_asset(assets)
         elif user_choice == 2:
             list_assets(assets)
         elif user_choice == 3:
-            update_asset_status(assets,role) 
+            update_asset_status(assets) 
         elif user_choice == 4:
-            set_threshold(assets,role)
+            set_threshold(assets)
         elif user_choice == 5:
             search_assets(assets)
         elif user_choice == 6:
-            edit_asset(assets,role)
+            edit_asset(assets)
         elif user_choice == 7:
-            delete_asset(assets,role)
+            delete_asset(assets)
         elif user_choice == 8:
             print("Exiting...")
             break
         else:
             print("Invalid selection, please try again.")
->>>>>>> 73277fe481fca432768d83247f3b7319068157f1
         
         if user_choice == 4:
             Asset.set_threshold(assets)
-                
-<<<<<<< HEAD
-
-
-#group of functions to help with reservations
-def get_end_datetimes(self):
-    return self.reservation_end_datetimes
-
-
-
-def remove_unreservable_assets(assets):
-    for a in assets:
-        if a.get_status=="Out of Service":
-            assets.strip(a)
-        elif int(a.get_quantity())==0:
-            assets.strip(a)
-
-def does_asset_exist(assets,asset_name):
-    for a in assets:
-        if a.get_asset_name()==asset_name:
-            return True
-    return False
-
-def remove_already_booked(assets,asset_name):
-     for a in assets:
-        if a.get_asset_name()==asset_name:
-            assets.strip(a)           
-
-def remove_unreservable_assets(assets):
-    for a in assets:
-        if a.get_status=="Out of Service":
-            assets.strip(a)
-        elif int(a.get_quantity())==0:
-            assets.strip(a)
-
-def does_asset_exist(assets,asset_name):
-    for a in assets:
-        if a.get_asset_name()==asset_name:
-            return True
-    return False
-
-def get_booked_asset(assets,asset_name):
-     for a in assets:
-        if a.get_asset_name()==asset_name:
-            return a
-            
-def asset_reservation_date_checker(booked_assets,start_datetime):
-    for a in booked_assets:
-        list_of_end_datetimes=a.get_end_datetimes() 
-        for t in list_of_end_datetimes:
-            if t>start_datetime:
-                return False 
-    return True 
-    
-def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities_list):
-    consumable_idx=0
-    for a in assets:
-        for b in booked_assets:
-            if b.get_asset_name()==a.get_asset_name():
-                if a.get_asset_type()!="Consumable":
-                    a.update_status("Reserved")
-                    a.set_reservation_end(end_datetime)
-                elif a.get_asset_type()=="Consumable":
-                    a.subtract_quantity(quantities_list[consumable_idx])
-                    consumable_idx+=1
-                    a.is_low_stock()
-
-
-    
-    
-
-    
-=======
->>>>>>> 73277fe481fca432768d83247f3b7319068157f1
