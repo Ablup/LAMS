@@ -77,3 +77,22 @@ class Log:
     def get_description(self) -> str:
         return self._description
     """
+def record_cancellation_log(self, user, reservation):
+        logs = self.load_logs()
+        new_log_id = len(logs) + 1
+
+        log_entry = {
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "user_id": user.get_username(),
+            "canceled_reservation_owner": reservation.get_reservation_maker(),
+            "start_time": reservation.get_time_start(),
+            "end_time": reservation.get_time_end(),
+            "asset_id": [asset.get_asset_name() for asset in reservation.booked_assets],
+            "status": [asset.get_status() for asset in reservation.booked_assets],
+            "log_type": "Cancellation",
+            "log_id": new_log_id
+        }
+
+        logs.append(log_entry)
+        self.save_logs(logs)
+        print("\n[LOG RECORDED] Cancellation log saved successfully.")

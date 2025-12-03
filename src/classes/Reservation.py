@@ -1,343 +1,241 @@
-#Author: Samuel Dressel
-#Related User Stories:E1-UR-02,E2-UR-02,E2-UR-03,E6-UR-02,E6-UR-03
-#Purpose:The primary purpose of this class is to track when and what a user booked. This class keeps track for the time, date and place that a user booked. This class also keeps track of assets which are booked.  This class also checks to see if a user has permission to book an asset. 
+# Author: Samuel Dressel
+# Purpose: Handles creation, cancellation, and management of reservations,
+#          fully integrated with logging system and asset updates.
 
-#importing user class, alert class, asset class, and main.py for menu purposes
 import src.main as main
-import sys as sys
-
-
-
-
+import sys
+from datetime import datetime
+from src.Log import Log  # Assuming Log class is in src/Log.py
 
 class Reservation:
-    #all variables were public below
-    reservation_maker=None#This the name of the user who made the reservation the system can keep track of who made a reservation and whether or not a person successfully made a reservation 
-    time_start=None#This is the time that a reservation starts
-    time_end=None#This is the time that a reservation starts
-    booked_assets=[]#list of booked assets used during reservation
+    # Class variables
+    reservation_maker = None
+    time_start = None
+    time_end = None
+    booked_assets = []
 
-    def __init__(self,reservation_maker, time_start, time_end)
-        self.reservation_maker=reservation_maker
-        self.time_start=time_start
-        self.time_end=time_end
-    
-    #Getters
+    def __init__(self, reservation_maker, time_start, time_end):
+        self.reservation_maker = reservation_maker
+        self.time_start = time_start
+        self.time_end = time_end
+        self.booked_assets = []
+        self.consumable_quantities = {}  # track consumable quantities per asset
 
+    # Getters
     def get_reservation_maker(self):
         return self.reservation_maker
-    
-    def get_time_end(self):
-        return self.reservation_maker
-    
+
     def get_time_start(self):
         return self.time_start
-    
-    def get_alerts(self):
-        return self.alerts
-    
-    def get_booked_assets(self):
-        return self.booked_assets
-    
-    #setters
-    def set_reservation_maker(self,user):
-        self.reservation_maker=user
-        return
-    
-    def set_time_start(self,time_start):
-        self.time_start=time_start
-        return
-    
-    def set_time_end(self,time_end):
-        self.time_end=time_end
-        return
-    
-    def set_booked_assets(self,assets):
-        self.booked_assets=assets
-        return
-    
-    #Methods
 
+    def get_time_end(self):
+        return self.time_end
+
+    # Setters
+    def set_reservation_maker(self, user):
+        self.reservation_maker = user
+
+    def set_time_start(self, time_start):
+        self.time_start = time_start
+
+    def set_time_end(self, time_end):
+        self.time_end = time_end
+
+    def set_booked_assets(self, assets):
+        self.booked_assets = assets
+
+    # Print reservation details
     def print_reservation(self):
-        print("Reservation Owner: " + self.reservation_maker())
-        print("Reservation Start: "+self.get_time_start())
-        print("Reservation End: "+self.get_time_end())
-        print("Below is a List of Booked Assets:")
-        main.Asset.list_assets(self.booked_assets)
-
-    def make_reservation(user,assets,reservations,logs):
-        current_datetime=main.datetime.datetime.now()
-        temp_assets=assets
-        asset_booking_done=False
-        main.Asset.list_assets_for_reservation(assets)
-        booked_assets=[]
-        user_asset_choice=None
-        selected_quantity=0
-        list_of_quantities=[]
-        
-        if user.get_role()!="Research Student":
-            while asset_booking_done==False:
-                if len(temp_assets)== 0:
-                    print("No more assets left to book")
-                    break
-                prompting=False
-                main.Asset.remove_unreservable_assets(temp_assets)
-                user_asset_choice=input("Enter Name of Asset to be Booked: ")
-                if main.Asset.does_asset_exist(assets,user_asset_choice)==False:
-                    asset_booking_done==True
-                    print("Reservation Failed! Asset Name Doesn't Exist or You Have Already Booked the Asset On This Reservation")
-                    log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.username_role(),"User failed to make a reservation")
-                    logs.append(log)
-                    return
-                if main.Asset.get_booked_assets(assets,user_asset_choice).get_type=="Consumable":
-                    quantity_max=main.Asset.get_booked_assets(assets,user_asset_choice).get_quantity()
-                    while 1>selected_quantity or selected_quantity>quantity_max:
-                        print("You are currently booking for a consumable item")
-                        selected_quantity=input("Please enter an item quantity between 1 and quantity of the consumable: ")
-                        try:
-                            int_val=int(selected_quantity)
-                        except ValueError:
-                            print("Invalid Input!")
-                        if selected_quantity<1 or selected_quantity<quantity_max:
-                            print("Invalid Input!")
-                    list_of_quantities.append(selected_quantity)
-                    selected_quantity=0
-                booked_assets.append(main.Asset.get_booked_assets(assets,user_asset_choice))
-                while prompting==False:
-                    user_input=input("Please 1 to continue booking assets or 2 to enter start and end time: ")
-                    if int(user_input)==1:
-                        prompting==True
-                    if int(user_input)==2:
-                        asset_booking_done=True
-                    else:
-                        ("Incorrect Prompt Entry!")
-            main.Asset.remove_already_booked(temp_assets,user_asset_choice)
-            user_datetime_start=input("Enter start date and time (YYYY-MM-DD HH:MM:SS): ")
-            format_str = "%Y-%m-%d %H:%M:%S"
-            start_datetime = main.datetime.datetime.strptime(user_datetime_start, format_str)
-            if start_datetime<current_datetime:
-                log=main.Log(user.get_role()+"Failed_Reservation",current_datetime,user.get_role(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            user_datetime_end=input("Enter end date and time (YYYY-MM-DD HH:MM:SS): ")
-            end_datetime = main.datetime.datetime.strptime(user_datetime_end, format_str)
-            if end_datetime<current_datetime or end_datetime<start_datetime:
-                log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.get_username(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            booked_assets_check=main.Asset.asset_date_reservation_checker(booked_assets,start_datetime)
-            if booked_assets_check==False:
-                log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.get_username(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            booking_reservation=Reservation(user.get_username(),start_datetime,end_datetime)
-            booking_reservation.set_booked_assets(booked_assets)
-            main.Asset.change_status_and_end_datetimes(booked_assets,end_datetime,list_of_quantities)   
-            reservations.append(booking_reservation)
-            print("Reservation Successful!")
-            print("Reservation Information is Below:")
-            booking_reservation.print_reservation()
-
-        elif user.get_role()=="Research Student":
-            prompting=False
-            main.Asset.remove_unreservable_assets(temp_assets)
-            user_asset_choice=input("Enter Name of Asset to be Booked: ")
-            if main.Asset.does_asset_exist(assets,user_asset_choice)==False:
-                asset_booking_done==True
-                print("Reservation Failed! Asset Name Doesn't Exist or You Have Already Booked the Asset On This Reservation")
-                log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.username_role(),"User failed to make a reservation")
-                logs.append(log)
-                return
-            if main.Asset.get_booked_assets(assets,user_asset_choice).get_type=="Consumable":
-                quantity_max=main.Asset.get_booked_assets(assets,user_asset_choice).get_quantity()
-                while 1>selected_quantity or selected_quantity>quantity_max:
-                    print("You are currently booking for a consumable item")
-                    selected_quantity=input("Please enter an item quantity between 1 and quantity of the consumable: ")
-                    try:
-                        int_val=int(selected_quantity)
-                    except ValueError:
-                        print("Invalid Input!")
-                    if selected_quantity<1 or selected_quantity<quantity_max:
-                        print("Invalid Input!")
-                    list_of_quantities.append(selected_quantity)
-                    selected_quantity=0
-            booked_assets.append(main.Asset.get_booked_assets(assets,user_asset_choice))
-            user_datetime_start=input("Enter start date and time (YYYY-MM-DD HH:MM:SS): ")
-            format_str = "%Y-%m-%d %H:%M:%S"
-            start_datetime = main.datetime.datetime.strptime(user_datetime_start, format_str)
-            if start_datetime<current_datetime:
-                log=main.Log(user.get_role()+"Failed_Reservation",current_datetime,user.get_role(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            user_datetime_end=input("Enter end date and time (YYYY-MM-DD HH:MM:SS): ")
-            end_datetime = main.datetime.datetime.strptime(user_datetime_end, format_str)
-            if end_datetime<current_datetime or end_datetime<start_datetime:
-                log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.get_username(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            booked_assets_check=main.Asset.asset_date_reservation_checker(booked_assets,start_datetime)
-            if booked_assets_check==False:
-                log=main.Log(user.get_username()+"Failed_Reservation",current_datetime,user.get_username(),"User failed to make a reservation")
-                logs.append(log)
-                return 
-            booking_reservation=Reservation(user.get_username(),start_datetime,end_datetime)
-            booking_reservation.set_booked_assets(booked_assets)
-            main.Asset.change_status_and_end_datetimes(booked_assets,end_datetime,list_of_quantities)   
-            reservations.append(booking_reservation)
-            print("Reservation Successful!")
-            print("Reservation Information is Below:")
-            booking_reservation.print_reservation()
-
-
-            
-
-
-
-        
-        
-        
-
-        
-    
-
-    def cancel_reservation(user,reservations):
-        user_reservations_list=[]
-        still_canceling=True
-        if user.get_role()=="Lab Asset Manager":
-            while still_canceling==True:
-                user_input=input("Enter a username to see any User's Reservations: ")
-                if check_for_users_reservations(reservations,user_input):
-                    user_reservations_list=create_user_reservations_list(user_input,reservations)
-                    user_input=-1
-                    while user_input<0 or user_input>len(user_reservations_list)-1:
-                        user_input2=input("Please enter the number from the list of reservations")
-                        if 0<int(user_input)<len(user_reservations_list)-1:
-            
-                            delete_reservation(index,reservations)
-                            #log deletion
-                            still_canceling=False
-                        else:
-                            ("Invalid Option!")    
-                else:
-                    print("No Reservations Under the Username you Chose Please Try Again!")
-            return
+        print(f"Reservation Owner: {self.reservation_maker}")
+        print(f"Reservation Start: {self.time_start}")
+        print(f"Reservation End: {self.time_end}")
+        if self.booked_assets:
+            print("Booked Assets:")
+            main.Asset.list_assets(self.booked_assets)
         else:
-            if user.get_role()!=Research_Student:
-                        user_reservations_list=create_user_reservations_list(user,reservations)
-                        user_input=-1
-                        while user_input<0 or user_input>len(user_reservations_list)-1:
-                            user_input2=input("Please enter the number from the list of reservations")
-                            if 0<int(user_input2)<len(user_reservations_list)-1 and :
-                                print("Reservation Successfully Canceled! Reservation Description is Below:")
-                                reservations[user_input2].print_reservation()
-                                delete_reservation(user_input,reservations)
-                                #log deletion
-                                
+            print("No assets booked.")
 
-                            else:
-                                ("Invalid Option!")    
-            if user.get_role()=="Research Student":
-                user_reservations_list=create_user_reservations_list(user,reservations)
-                user_input=-1
-                while user_input<0 or user_input>len(user_reservations_list)-1:
-                    user_input2=input("Please enter the number from the list of reservations")
-                    if 0<int(user_input2)<len(user_reservations_list)-1 and reservations[user_input2].get_start_time()>main.datetime.datetime.now():
-                        print("Reservation Successfully Canceled! Reservation Description is Below:")
-                        reservations[user_input2].print_reservation()
-                        delete_reservation(user_input,reservations)
-                        #log deletion
-                                
+    # --- Core Methods ---
+    @staticmethod
+    def make_reservation(user, assets, reservations):
+        log = Log()
+        current_datetime = datetime.now()
+        temp_assets = assets.copy()
+        booked_assets = []
+        consumable_quantities = {}
+
+        main.Asset.list_assets_for_reservation(assets)
+
+        while True:
+            main.Asset.remove_unreservable_assets(temp_assets)
+            user_asset_choice = input("Enter Name of Asset to be Booked (or press Enter to finish): ").strip()
+            if user_asset_choice == "":
+                break
+
+            if not main.Asset.does_asset_exist(temp_assets, user_asset_choice):
+                print("Asset doesn't exist or already booked.")
+                continue
+
+            asset = main.Asset.get_booked_asset(assets, user_asset_choice)
+
+            if asset.get_type() == "Consumable":
+                while True:
+                    try:
+                        quantity = int(input(f"Enter quantity for {user_asset_choice} (1-{asset.get_quantity()}): "))
+                        if 1 <= quantity <= asset.get_quantity():
+                            break
+                        else:
+                            print("Invalid quantity.")
+                    except ValueError:
+                        print("Enter a valid number.")
+                consumable_quantities[asset.get_asset_name()] = quantity
+
+            booked_assets.append(asset)
+            main.Asset.remove_already_booked(temp_assets, user_asset_choice)
+
+        if not booked_assets:
+            print("No assets selected. Reservation cancelled.")
+            return
+
+        # Input start and end times
+        while True:
+            start_str = input("Enter reservation start (YYYY-MM-DD HH:MM:SS): ")
+            try:
+                start_dt = datetime.strptime(start_str, "%Y-%m-%d %H:%M:%S")
+                if start_dt < current_datetime:
+                    print("Start time cannot be in the past.")
+                    continue
+                break
+            except ValueError:
+                print("Invalid format.")
+
+        while True:
+            end_str = input("Enter reservation end (YYYY-MM-DD HH:MM:SS): ")
+            try:
+                end_dt = datetime.strptime(end_str, "%Y-%m-%d %H:%M:%S")
+                if end_dt < start_dt:
+                    print("End time must be after start time.")
+                    continue
+                break
+            except ValueError:
+                print("Invalid format.")
+
+        if not main.Asset.asset_reservation_date_checker(booked_assets, start_dt):
+            print("One or more assets already booked at that time.")
+            return
+
+        # Create reservation object
+        new_reservation = Reservation(user.get_username(), start_dt, end_dt)
+        new_reservation.set_booked_assets(booked_assets)
+        new_reservation.consumable_quantities = consumable_quantities
+        reservations.append(new_reservation)
+
+        # Update asset statuses and quantities
+        main.Asset.change_status_and_end_datetimes(booked_assets, end_dt, list(consumable_quantities.values()))
+
+        print("Reservation successful!")
+        new_reservation.print_reservation()
+
+        # Log reservation
+        log.record_reservation_log(user, new_reservation)
+
+    @staticmethod
+    def cancel_reservation(user, reservations):
+        log = Log()
+        user_role = user.get_role()
+        user_res_list = []
+
+        # Lab Asset Manager can cancel any reservation
+        if user_role == "Lab Asset Manager":
+            for idx, res in enumerate(reservations):
+                print(f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}")
+            try:
+                choice = int(input("Enter reservation number to cancel: "))
+                res_to_cancel = reservations.pop(choice)
+                print("Reservation cancelled successfully.")
+
+                # Restore assets
+                for asset in res_to_cancel.booked_assets:
+                    if asset.get_type() == "Consumable":
+                        quantity = res_to_cancel.consumable_quantities.get(asset.get_asset_name(), 0)
+                        asset.restore_quantity(quantity)
                     else:
-                        ("Invalid Option!") 
-             
+                        asset.remove_reservation_end(res_to_cancel.get_time_end())
 
-            else:
-                print("No Reservations Under the Your Name Sorry!")
-                return
+                # Log cancellation
+                log.record_reservation_log(user, res_to_cancel)
+            except (ValueError, IndexError):
+                print("Invalid selection.")
+            return
 
-    def check_for_users_reservations(reservations,user_input):
-        for r in reservations:
-            if r.get_reservation_maker()==user_input:
-                return True
-        return False   
+        # Regular users can cancel only their future reservations
+        for res in reservations:
+            if res.get_reservation_maker() == user.get_username() and res.get_time_start() > datetime.now():
+                user_res_list.append(res)
 
-    def check_for_users_reservations(reservations,user_input):
-        for r in reservations:
-            if r.get_reservation_maker()==user_input:
-                return True
-        return False
+        if not user_res_list:
+            print("No cancellable reservations found.")
+            return
 
-    def create_user_reservations_list(username,reservations):
-        user_reservations_list=[]
-        for r in reservations:
-            if r.get_reservation_owner()==username():
-                user_reservations_list.append(r)
-        return user_reservations_list
+        for idx, res in enumerate(user_res_list):
+            print(f"{idx}: {res.get_time_start()} - {res.get_time_end()}")
+        try:
+            choice = int(input("Enter reservation number to cancel: "))
+            res_to_cancel = user_res_list[choice]
+            reservations.remove(res_to_cancel)
+            print("Reservation cancelled successfully.")
 
-
-    def list_user_reservations(username,reservations):
-        for r in reservations:
-            if r.get_reservation_owner()==username():
-                print("Reservation "+ reservation_number + ":")
-                r.print_reservation()
-                print("------------------------------------------")
-                reservation_number+=1
-  
-    def list_all_reservations(user,reservations):
-        print("Here is a list of all Reservations")
-        reservation_number=1
-        for r in reservations:
-            print("Reservation "+ reservation_number + ":")
-            r.print_reservation()
-            print("------------------------------------------")
-            reservation_number+=1
-    
-    
-    
-
-    
-    
-    def print_reservation_menu():
-        print("Would you like to:")
-        print("1.Book a reservation")
-        print("2.Cancel a reservation")
-        print("3.See all your current reservations")
-        print("4.See all current reservations")
-        print("5.Set reminders")
-        print("6.Return to main menu")
-        print("7.Exit the application")
-        
-        user_choice=input("Please enter your choice: ")
-        return user_choice
-    
-    def reservation_menu(current_user,assets,reservations):
-        print("Welcome to the Reservation Menu!")
-        user_choice=0
-        while(user_choice!=7):
-            user_choice=Reservation.print_reservation_menu()
-            if user_choice==1:
-                Reservation.make_reservation(current_user,assets,reservations)
-            if user_choice==2:
-                Reservation.cancel_reservation(current_user,reservations)
-            if user_choice==3:
-                Reservation.list_user_reservations(current_user,reservations)
-            if user_choice==4:
-                if main.User.get_role()=="Lab Asset Manager":
-                    Reservation.list_all_reservations(current_user,reservations)
+            for asset in res_to_cancel.booked_assets:
+                if asset.get_type() == "Consumable":
+                    quantity = res_to_cancel.consumable_quantities.get(asset.get_asset_name(), 0)
+                    asset.restore_quantity(quantity)
                 else:
-                    print("You are not the Lab Administrator!")
-                    print("Please choose another option")
-            if user_choice==5:
-                Reservation.set_reminders(current_user,assets,reservations)
-            if user_choice==6:
-                main.main
-            if user_choice==7:
-                sys.exit("Exiting Application. Goodbye!")
+                    asset.remove_reservation_end(res_to_cancel.get_time_end())
+
+            # Log cancellation
+            log.record_reservation_log(user, res_to_cancel)
+
+        except (ValueError, IndexError):
+            print("Invalid selection.")
+
+    @staticmethod
+    def list_user_reservations(user, reservations):
+        found = False
+        for idx, res in enumerate(reservations):
+            if res.get_reservation_maker() == user.get_username():
+                print(f"{idx}: {res.get_time_start()} - {res.get_time_end()}")
+                found = True
+        if not found:
+            print("No reservations found.")
+
+    @staticmethod
+    def list_all_reservations(user, reservations):
+        if user.get_role() != "Lab Asset Manager":
+            print("Only Lab Asset Manager can view all reservations.")
+            return
+        for idx, res in enumerate(reservations):
+            print(f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}")
+
+    @staticmethod
+    def reservation_menu(current_user, assets, reservations):
+        while True:
+            print("\n--- Reservation Menu ---")
+            print("1. Book a reservation")
+            print("2. Cancel a reservation")
+            print("3. List your reservations")
+            print("4. List all reservations (Lab Asset Manager)")
+            print("5. Exit menu")
+            choice = input("Enter your choice: ")
+
+            if choice == "1":
+                Reservation.make_reservation(current_user, assets, reservations)
+            elif choice == "2":
+                Reservation.cancel_reservation(current_user, reservations)
+            elif choice == "3":
+                Reservation.list_user_reservations(current_user, reservations)
+            elif choice == "4":
+                Reservation.list_all_reservations(current_user, reservations)
+            elif choice == "5":
+                break
             else:
-                print("Invalid option please try again!")
-
-    def delete_reservation():
-        #remove from json file
-        #and delete from list or remove from json file
-
-    
+                print("Invalid choice. Try again.")
