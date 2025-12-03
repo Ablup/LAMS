@@ -6,9 +6,48 @@
 #   E4-UR-02
 #   E4-UR-03
 
-from Alert import Alert
-alerter = Alert()
+from classes.Alert import Alert
+from pathlib import Path
+alerter = Alert("dog")
 
+import json
+
+DATA_FILE = Path(__file__).parent.parent / "data" / "assets.json"
+
+def save_asset_to_JSON(assets):
+    
+    try: 
+        with open (DATA_FILE,"w") as f:
+
+            json.dump(assets,f,default=vars,indent=4)
+
+    except Exception: 
+        print("Error saving")        
+
+
+def parse_asset_JSON():
+    loaded_assets = []
+    try: 
+        with open(DATA_FILE,"r") as f:
+            data = json.load(f)   
+
+        for item in data:
+            new_asset = Asset(item['asset_id'],item['asset_name'],item['asset_status'],item['asset_type']
+                          ,item['asset_location'],item['asset_quantity'])
+
+    
+            new_asset.asset_threshold = item.get('asset_threshold',0)
+            new_asset.maintenance_reason = item.get('maintenance_reason',"")
+            new_asset.return_date = item.get('return_date',"")
+
+            loaded_assets.append(new_asset)
+
+    except FileNotFoundError:
+        print(f"JSON File '{json_file}' Not Found.")
+        return None
+    
+    
+    return loaded_assets
 
 class Asset:
     #the following variables were private in C++
@@ -98,8 +137,11 @@ def add_asset(assets,role):
 
     newAsset = Asset(id, name, status, asset_type, location, quantity_num)
     assets.append(newAsset)
+    save_asset_to_JSON(assets)
+    
     print("Asset added successfully!")
 
+#Delets an asset from the database
 def delete_asset(assets,role):
     if role != "Lab Asset Manager":
         print("Permission Denied!")
@@ -115,12 +157,13 @@ def delete_asset(assets,role):
                 assets.remove(a)
                 is_found = True
                 print("Deleted" + del_asset)
+                save_asset_to_JSON(assets)
                 break
     if(is_found == False):
        print("Could not find" + del_asset)            
 
 
-
+#Allows an assets field to be edited 
 def edit_asset(assets,role):
 
     if role != "Lab Asset Manager":
@@ -151,11 +194,12 @@ def edit_asset(assets,role):
                 a.asset_quantity = int(input()) 
 
                 print("Asset updated successfully.")
+                save_asset_to_JSON(assets)
                 break
     if(is_found == False):
        print("Could not find" + edit_asset)          
 
-
+#Lists all assets in the database
 def list_assets(assets):
     if not assets:
         print("No assets in inventory")
@@ -164,6 +208,7 @@ def list_assets(assets):
     print("--- Asset Inventory ---")
 
     for a in assets:
+        print("--------------------------------------")
         print("ID: " + a.get_asset_id())
         print("Name: "+a.get_asset_name())
         print("Status: "+a.get_status())
@@ -171,11 +216,12 @@ def list_assets(assets):
         print("Type: "+a.get_type())
         print("Quantity: "+a.get_quantity())
         print("Threshold: "+a.get_threshold())
+        print("---------------------------------------")
 
         if a.is_low_stock():
             alerter.send_low_alert(a.get_asset_name())
 
-
+#prints out options for asset mangament 
 def print_inventory_menu():
     print("--- Inventory Menu ---")
     print("1. Add Asset")
@@ -193,7 +239,7 @@ def print_inventory_menu():
     except ValueError:
         return 0
 
-
+#Searches through assets using Id. Also provides search by filtering
 def search_assets(assets):
     try:
         print("Do you want to search for asset (1) or filter by category(2)? ", end="")
@@ -202,6 +248,7 @@ def search_assets(assets):
         print("Invalid input.")
         return
 
+    #Searching for a asset
     if user_input == 1:
         search_term = input("Enter in search term: ")
         is_found = False
@@ -219,6 +266,7 @@ def search_assets(assets):
         if not is_found:
             print("Could not find a asset with the name " + search_term)
 
+    #Searching by filtering
     elif user_input == 2:
         print("What do you want to filter by?: ")
         print("1.Filter by category")
@@ -229,6 +277,7 @@ def search_assets(assets):
         except ValueError:
             return
 
+        #filtering by category
         if filter_choice == 1:
             user_category = input("What type do you want to sort by? (software, equipment): ")
             is_found_category = False
@@ -245,6 +294,7 @@ def search_assets(assets):
             if not is_found_category:
                 print("Could not find any assets with type " + user_category)
 
+        #filtering by Status
         elif filter_choice == 2:
             print("Which status do you want to sort by?: ")
             print("Reserved, Available, Out of Service")
@@ -265,6 +315,8 @@ def search_assets(assets):
     else:
         print("Invalid Input!")
 
+# Sets the threshold for a asset. If the quanitity is lower then the 
+#threshold, then low stock is triggered
 def set_threshold(assets,role):
 
 
@@ -315,7 +367,8 @@ def update_asset_status(assets, role):
         except ValueError:
             print("Not a valid choice.")
             return
-
+        
+        #Out of Service
         if new_status == 1:
             reason = input("Enter reason: ")
             expected = input("Expected return date: ")
@@ -326,8 +379,10 @@ def update_asset_status(assets, role):
 
             alerter.send_status_alert("Out of Service", reason, expected)
             print("Status updated successfully!")
+            save_asset_to_JSON(assets)
             break
-
+        
+        #Available
         elif new_status == 2:
             asset.update_status("Available")
 
@@ -336,12 +391,14 @@ def update_asset_status(assets, role):
 
             alerter.send_status_alert("Running", asset.get_asset_name())
             print("Status updated successfully!")
+            save_asset_to_JSON(assets)
             break
     
         elif new_status == 3:
             continue
 
 
+#Handles the logic of the asset managment menu
 def inventory_menu(assets,role):
     print("Welcome to inventory: ")
     user_choice=0
@@ -369,6 +426,5 @@ def inventory_menu(assets,role):
         else:
             print("Invalid selection, please try again.")
         
-        if user_choice == 4:
-            Asset.set_threshold(assets)
-                
+
+
