@@ -1,0 +1,13 @@
+[
+    {
+        "asset_id": "1001",
+        "asset_name": "SolidWorks",
+        "asset_status": "Available",
+        "asset_type": "Software",
+        "asset_location": "Storage A",
+        "asset_quantity": 9,
+        "asset_threshold": 0,
+        "maintenance_reason": "",
+        "return_date": ""
+    }
+]
