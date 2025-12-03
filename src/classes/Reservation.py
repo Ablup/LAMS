@@ -3,9 +3,11 @@
 #          fully integrated with logging system and asset updates.
 
 import src.main as main
-import sys
-from datetime import datetime
-from src.Log import Log  # Assuming Log class is in src/Log.py
+import sys as sys
+
+
+
+
 
 class Reservation:
     # Class variables
@@ -168,74 +170,83 @@ class Reservation:
                 print("Invalid selection.")
             return
 
-        # Regular users can cancel only their future reservations
-        for res in reservations:
-            if res.get_reservation_maker() == user.get_username() and res.get_time_start() > datetime.now():
-                user_res_list.append(res)
+    def check_for_users_reservations(reservations,user_input):
+        for r in reservations:
+            if r.get_reservation_maker()==user_input:
+                return True
+        return False   
 
-        if not user_res_list:
-            print("No cancellable reservations found.")
-            return
+    def check_for_users_reservations(reservations,user_input):
+        for r in reservations:
+            if r.get_reservation_maker()==user_input:
+                return True
+        return False
 
-        for idx, res in enumerate(user_res_list):
-            print(f"{idx}: {res.get_time_start()} - {res.get_time_end()}")
-        try:
-            choice = int(input("Enter reservation number to cancel: "))
-            res_to_cancel = user_res_list[choice]
-            reservations.remove(res_to_cancel)
-            print("Reservation cancelled successfully.")
+    def create_user_reservations_list(username,reservations):
+        user_reservations_list=[]
+        for r in reservations:
+            if r.get_reservation_owner()==username():
+                user_reservations_list.append(r)
+        return user_reservations_list
 
-            for asset in res_to_cancel.booked_assets:
-                if asset.get_type() == "Consumable":
-                    quantity = res_to_cancel.consumable_quantities.get(asset.get_asset_name(), 0)
-                    asset.restore_quantity(quantity)
+
+    def list_user_reservations(username,reservations):
+        for r in reservations:
+            if r.get_reservation_owner()==username():
+                print("Reservation "+ reservation_number + ":")
+                r.print_reservation()
+                print("------------------------------------------")
+                reservation_number+=1
+  
+    def list_all_reservations(user,reservations):
+        print("Here is a list of all Reservations")
+        reservation_number=1
+        for r in reservations:
+            print("Reservation "+ reservation_number + ":")
+            r.print_reservation()
+            print("------------------------------------------")
+            reservation_number+=1
+    
+    
+    
+
+    
+    
+    def print_reservation_menu():
+        print("Would you like to:")
+        print("1.Book a reservation")
+        print("2.Cancel a reservation")
+        print("3.See all your current reservations")
+        print("4.See all current reservations")
+        print("5.Set reminders")
+        print("6.Return to main menu")
+        print("7.Exit the application")
+        
+        user_choice=input("Please enter your choice: ")
+        return user_choice
+    
+    def reservation_menu(current_user,assets,reservations):
+        print("Welcome to the Reservation Menu!")
+        user_choice=0
+        while(user_choice!=7):
+            user_choice=Reservation.print_reservation_menu()
+            if user_choice==1:
+                Reservation.make_reservation(current_user,assets,reservations)
+            if user_choice==2:
+                Reservation.cancel_reservation(current_user,reservations)
+            if user_choice==3:
+                Reservation.list_user_reservations(current_user,reservations)
+            if user_choice==4:
+                if main.User.get_role()=="Lab Asset Manager":
+                    Reservation.list_all_reservations(current_user,reservations)
                 else:
-                    asset.remove_reservation_end(res_to_cancel.get_time_end())
-
-            # Log cancellation
-            log.record_reservation_log(user, res_to_cancel)
-
-        except (ValueError, IndexError):
-            print("Invalid selection.")
-
-    @staticmethod
-    def list_user_reservations(user, reservations):
-        found = False
-        for idx, res in enumerate(reservations):
-            if res.get_reservation_maker() == user.get_username():
-                print(f"{idx}: {res.get_time_start()} - {res.get_time_end()}")
-                found = True
-        if not found:
-            print("No reservations found.")
-
-    @staticmethod
-    def list_all_reservations(user, reservations):
-        if user.get_role() != "Lab Asset Manager":
-            print("Only Lab Asset Manager can view all reservations.")
-            return
-        for idx, res in enumerate(reservations):
-            print(f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}")
-
-    @staticmethod
-    def reservation_menu(current_user, assets, reservations):
-        while True:
-            print("\n--- Reservation Menu ---")
-            print("1. Book a reservation")
-            print("2. Cancel a reservation")
-            print("3. List your reservations")
-            print("4. List all reservations (Lab Asset Manager)")
-            print("5. Exit menu")
-            choice = input("Enter your choice: ")
-
-            if choice == "1":
-                Reservation.make_reservation(current_user, assets, reservations)
-            elif choice == "2":
-                Reservation.cancel_reservation(current_user, reservations)
-            elif choice == "3":
-                Reservation.list_user_reservations(current_user, reservations)
-            elif choice == "4":
-                Reservation.list_all_reservations(current_user, reservations)
-            elif choice == "5":
-                break
+                    print("You are not the Lab Administrator!")
+                    print("Please choose another option")
+            if user_choice==5:
+                Reservation.set_reminders(current_user,assets,reservations)
+            if user_choice==6:
+                main.main
+            if user_choice==7:
+                sys.exit("Exiting Application. Goodbye!")
             else:
                 print("Invalid choice. Try again.")
