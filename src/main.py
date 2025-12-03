@@ -94,6 +94,7 @@ def main():
                 elif role == "Lab Asset Manager":
                     print(">> Loading Manager Dashboard... (Press Enter to Log Out)")
                     input() # Placeholder
+                            # Option: View logs with Log.print_logs()
                 elif role == "Faculty Researcher":
                     print(">> Loading Faculty Dashboard... (Press Enter to Log Out)")
                     input() # Placeholder
