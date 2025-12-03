@@ -58,6 +58,7 @@ class Asset:
     asset_location=None
     asset_quantity=None
     asset_threshold=None
+    
 
     #constructor
     def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity):
@@ -68,10 +69,7 @@ class Asset:
         self.asset_location=asset_location
         self.asset_quantity= int(asset_quantity)
         self.asset_threshold=0
-
-        self.maintenance_reason = ""
-        self.return_date = ""
-
+        reservation_end_datetimes=[]
 
 
      #Checks whether the asset is available for use
@@ -115,19 +113,16 @@ class Asset:
 
     def update_status(self,new_status):
         self.asset_status=new_status   
+        
+    def set_reservation_end(self,reservation_end_date):
+        self.reservation_end_datetimes.append(reservation_end_date)
 
     #Methods:
 
 
     #Adds a asset to the system.
     #Parms: Location of the asset
-def add_asset(assets,role):
-
-    if role != "Lab Asset Manager":
-        print("Permission Denied!")
-        return
-
-
+def add_asset(assets):
     id=input("Enter Asset ID: ")
     name=input("Enter Asset Name: ")
     status=input("Enter Status: ")
@@ -149,7 +144,7 @@ def delete_asset(assets,role):
 
 
     del_asset = input("Which Asset do you want to delete?(Enter ID): ")
-    is_found = False
+    is_found = False;
 
     for a in assets:
             # Check if search term is in the asset name
@@ -373,10 +368,6 @@ def update_asset_status(assets, role):
             reason = input("Enter reason: ")
             expected = input("Expected return date: ")
             asset.update_status("Out of Service")
-
-            asset.maintenance_reason = reason
-            asset.return_date = expected
-
             alerter.send_status_alert("Out of Service", reason, expected)
             print("Status updated successfully!")
             save_asset_to_JSON(assets)
@@ -385,10 +376,6 @@ def update_asset_status(assets, role):
         #Available
         elif new_status == 2:
             asset.update_status("Available")
-
-            asset.maintenance_reason = ""
-            asset.return_date = ""
-
             alerter.send_status_alert("Running", asset.get_asset_name())
             print("Status updated successfully!")
             save_asset_to_JSON(assets)
@@ -407,24 +394,104 @@ def inventory_menu(assets,role):
         user_choice = print_inventory_menu()
 
         if user_choice == 1:
-            add_asset(assets,role)
+            add_asset(assets)
         elif user_choice == 2:
             list_assets(assets)
         elif user_choice == 3:
-            update_asset_status(assets,role) 
+            update_asset_status(assets) 
         elif user_choice == 4:
-            set_threshold(assets,role)
+            set_threshold(assets)
         elif user_choice == 5:
             search_assets(assets)
         elif user_choice == 6:
-            edit_asset(assets,role)
+            edit_asset(assets)
         elif user_choice == 7:
-            delete_asset(assets,role)
+            delete_asset(assets)
         elif user_choice == 8:
             print("Exiting...")
             break
         else:
             print("Invalid selection, please try again.")
         
+        if user_choice == 4:
+            Asset.set_threshold(assets)
+
+#group of functions to help with reservations
+def get_end_datetimes(self):
+    return self.reservation_end_datetimes
 
 
+
+def remove_unreservable_assets(assets):
+    for a in assets:
+        if a.get_status=="Out of Service":
+            assets.strip(a)
+        elif int(a.get_quantity())==0:
+            assets.strip(a)
+
+def does_asset_exist(assets,asset_name):
+    for a in assets:
+        if a.get_asset_name()==asset_name:
+            return True
+    return False
+
+def remove_already_booked(assets,asset_name):
+     for a in assets:
+        if a.get_asset_name()==asset_name:
+            assets.strip(a)           
+
+def remove_unreservable_assets(assets):
+    for a in assets:
+        if a.get_status=="Out of Service":
+            assets.strip(a)
+        elif int(a.get_quantity())==0:
+            assets.strip(a)
+
+def does_asset_exist(assets,asset_name):
+    for a in assets:
+        if a.get_asset_name()==asset_name:
+            return True
+    return False
+
+def get_booked_asset(assets,asset_name):
+     for a in assets:
+        if a.get_asset_name()==asset_name:
+            return a
+            
+def asset_reservation_date_checker(booked_assets,start_datetime):
+    for a in booked_assets:
+        list_of_end_datetimes=a.get_end_datetimes() 
+        for t in list_of_end_datetimes:
+            if t>start_datetime:
+                return False 
+    return True 
+    
+def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities_list):
+    consumable_idx=0
+    for a in assets:
+        for b in booked_assets:
+            if b.get_asset_name()==a.get_asset_name():
+                if a.get_asset_type()!="Consumable":
+                    a.update_status("Reserved")
+                    a.set_reservation_end(end_datetime)
+                elif a.get_asset_type()=="Consumable":
+                    a.subtract_quantity(quantities_list[consumable_idx])
+                    consumable_idx+=1
+                    a.is_low_stock()
+
+ # Remove a reservation end datetime when reservation is canceled
+    def remove_reservation_end(self, reservation_end):
+        if hasattr(self, 'reservation_end_datetimes'):
+            if reservation_end in self.reservation_end_datetimes:
+                self.reservation_end_datetimes.remove(reservation_end)
+            # If no more active reservations, set status back to Available
+            if not self.reservation_end_datetimes and self.asset_type != "Consumable":
+                self.update_status("Available")
+
+    # Restore consumable quantity when a reservation is canceled
+    def restore_quantity(self, quantity):
+        if self.asset_type == "Consumable":
+            self.asset_quantity += quantity
+            if self.asset_quantity > self.asset_threshold:
+                # Optionally reset alerts or status
+                pass
