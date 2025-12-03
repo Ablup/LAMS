@@ -6,6 +6,7 @@
         "asset_type": "Software",
         "asset_location": "Storage A",
         "asset_quantity": 9,
+        "asset_description": "item desc this is a item",
         "asset_threshold": 0,
         "maintenance_reason": "",
         "return_date": ""
