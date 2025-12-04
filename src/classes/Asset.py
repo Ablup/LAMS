@@ -383,6 +383,10 @@ def update_asset_status(assets, role):
         print("⛔ Permission Denied!")
         return
 
+    # Helper list
+    for a in assets:
+        print(f"[{a.get_asset_id()}] {a.get_asset_name()}")
+
     target_id = input("Enter Asset ID: ").strip()
     for a in assets:
         if a.get_asset_id() == target_id:
