@@ -5,6 +5,7 @@ import sys  # Added for clean exit
 # Import Classes
 # Ensure these files exist in your classes/ folder
 from classes.Asset import inventory_menu, parse_asset_JSON
+from classes.Log import Log
 from classes.Reservation import Reservation
 from classes.User import User
 
@@ -110,7 +111,8 @@ def main():
                     print(f"\n--- {role} Menu ---")
                     print("1. Access Assets Inventory")
                     print("2. Access Reservations")
-                    print("3. Logout")
+                    print("3. Access Logs")
+                    print("4. Logout")
 
                     user_choice = input("Choose an Option: ").strip()
 
@@ -127,8 +129,15 @@ def main():
                         # Pass current_user object so we know WHO is reserving
                         Reservation.reservation_menu(current_user, assets, reservations)
 
-                    # --- Option 3: Logout ---
+                    # --- Option 3: Logs ---
                     elif user_choice == "3":
+                        # Create an instance of the Log class
+                        logger = Log()
+                        # Call the method on that instance
+                        logger.print_logs()
+
+                    # --- Option 4: Logout ---
+                    elif user_choice == "4":
                         print("Logging Out...")
                         break  # Breaks the inner loop, returns to Main Menu
 

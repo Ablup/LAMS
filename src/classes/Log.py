@@ -1,4 +1,5 @@
 # Author: Abram Gallup
+# Editor: Ethan Short
 # Purpose: Class representing a log entry in the system. Will store data in usage_logs.json
 
 import json
@@ -6,6 +7,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+# Robust path handling
 DATA_FILE = Path(__file__).parent.parent / "data" / "logs.json"
 
 
@@ -17,6 +19,9 @@ class Log:
 
     # Ensure file exists
     def _ensure_log_file_exists(self):
+        # Create directory if it doesn't exist
+        self.LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+
         if not os.path.exists(self.LOG_FILE):
             with open(self.LOG_FILE, "w") as f:
                 json.dump([], f)
@@ -26,7 +31,7 @@ class Log:
         try:
             with open(self.LOG_FILE, "r") as f:
                 return json.load(f)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, FileNotFoundError):
             return []
 
     # Save logs
@@ -79,6 +84,7 @@ class Log:
         end_str = reservation.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
 
         # STEP 1 — Remove the matching reservation entry
+        # This filters out the original reservation so we don't have duplicates
         logs = [
             entry
             for entry in logs
@@ -121,13 +127,23 @@ class Log:
             return
 
         for entry in logs:
-            print("\nLog ID:", entry["log_id"])
-            print("Type:", entry.get("log_type", "Unknown"))
-            print("Timestamp:", entry["timestamp"])
-            print("User:", entry["user_id"])
-            print("Start:", entry["start_time"])
-            print("End:", entry["end_time"])
-            print("Assets:", entry["assets"])
-            print("Status:", entry["status"])
-            print("Consumables:", entry["consumables"])
+            print("-" * 40)
+            print(f"Log ID:    {entry.get('log_id', 'N/A')}")
+            print(f"Type:      {entry.get('log_type', 'Unknown')}")
+            print(f"Timestamp: {entry.get('timestamp', 'N/A')}")
+            print(f"User:      {entry.get('user_id', 'N/A')}")
+            print(f"Start:     {entry.get('start_time', 'N/A')}")
+            print(f"End:       {entry.get('end_time', 'N/A')}")
+            print(f"Assets:    {entry.get('assets', [])}")
+
+            # Robust Check for Consumables
+            consumables = entry.get("consumables", {})
+            if consumables:
+                print(f"Consumables: {consumables}")
+
+            # Robust Check for Cancellation Reason
+            reason = entry.get("cancellation_reason")
+            if reason:
+                print(f"Reason:    {reason}")
+
             print("-" * 40)
