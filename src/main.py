@@ -106,37 +106,59 @@ def main():
                             reservations=Reservation.load_reservations_from_logs()
                             Reservation.reservation_menu(current_user,assets,reservations)
                         elif choice=="3":
+                            print("Exiting Application. Goodbye!")
                             return
                         else:
                             print("Invalid Option!")
-
-                    
                 elif role == "Lab Asset Manager":
                     print("Welcome to the Lab Asset Manager Menu")
-                    input() # Placeholder
-                            # Option: View logs with Log.print_logs()
+                    while choice !=4:
+                        print("1.Access Assets Menu")
+                        print("2. Access Reservations Menu")
+                        print("3.Access Reservations Menu")
+                        print("4.Exit Application")
+                        choice=input("Choose an Option: ")
+                        if choice=="1":
+                            assets=Asset.parse_asset_JSON()
+                            Asset.print_inventory(assets,current_user.get_role())
+                        elif choice=="2":
+                            assets=Asset.parse_asset_JSON()
+                            reservations=Reservation.load_reservations_from_logs()
+                            Reservation.reservation_menu(current_user,assets,reservations)
+                        elif choice=="3": 
+                            Log.print_logs()
+                        elif choice=="4":
+                            print("Exiting Application. Goodbye!")
+                            return
+                        else:
+                            print("Invalid Option!")
+                    
                 elif role == "Faculty Researcher":
-                    print(">> Loading Faculty Dashboard... (Press Enter to Log Out)")
-                    input() # Placeholder
+                    print("Welcome to the Faculty Researcher")
+                    choice=-1
+                    while choice !=3:
+                        print("1.Access Assets Menu")
+                        print("2. Access Reservations Menu")
+                        print("3.Exit Application")
+                        choice=input("Choose an Option: ")
+                        if choice=="1":
+                            assets=Asset.parse_asset_JSON()
+                            Asset.print_inventory(assets,current_user.get_role())
+                        elif choice=="2":
+                            assets=Asset.parse_asset_JSON()
+                            reservations=Reservation.load_reservations_from_logs()
+                            Reservation.reservation_menu(current_user,assets,reservations)
+                        elif choice=="3":
+                            print("Exiting Application. Goodbye!")
+                            return
+                        else:
+                            print("Invalid Option!")
+                    
                 else:
                     print(">> Unknown Role. Contact Administrator.")
 
                 print("\nLogging Out...")
         elif choice == '2':
-            if 
-            assets=Asset.parse_asset_JSON()
-            Asset.print_inventory(assets,current_user.get_role())
-            
-        
-        elif choice == '3':
-
-
-            
-        
-        elif choice == '4':
-
-
-        elif choice == '5':
             print("Exiting Application. Goodbye!")
             break
 

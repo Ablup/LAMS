@@ -5,7 +5,7 @@
 from datetime import datetime
 import sys
 import main  # Assuming your Asset and User classes are in main.py
-from log import Log  # Import the updated Log class
+from Log import Log  # Import the updated Log class
 
 class Reservation:
     # Class variables
