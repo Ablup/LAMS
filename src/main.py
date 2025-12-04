@@ -8,6 +8,8 @@ from classes.Alert import Alert
 from classes.Asset import Asset
 from classes.Reservation import Reservation
 from classes.Log import Log
+from classes.Asset import parse_asset_JSON
+from classes.Asset import inventory_menu
 
 # -----[ Helper Functions] -----
 # Login
@@ -100,7 +102,7 @@ def main():
                         choice=input("Choose an Option: ")
                         if choice=="1":
                             assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
+                            inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
                             assets=Asset.parse_asset_JSON()
                             reservations=Reservation.load_reservations_from_logs()
@@ -119,14 +121,15 @@ def main():
                         print("4.Exit Application")
                         choice=input("Choose an Option: ")
                         if choice=="1":
-                            assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
+                            assets = parse_asset_JSON()
+                            inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
-                            assets=Asset.parse_asset_JSON()
+                            assets = parse_asset_JSON()
                             reservations=Reservation.load_reservations_from_logs()
                             Reservation.reservation_menu(current_user,assets,reservations)
                         elif choice=="3": 
-                            Log.print_logs()
+                            log = Log()
+                            log.print_logs()
                         elif choice=="4":
                             print("Exiting Application. Goodbye!")
                             return
@@ -143,7 +146,7 @@ def main():
                         choice=input("Choose an Option: ")
                         if choice=="1":
                             assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
+                            inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
                             assets=Asset.parse_asset_JSON()
                             reservations=Reservation.load_reservations_from_logs()

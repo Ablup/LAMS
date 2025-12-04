@@ -10,5 +10,15 @@
         "asset_threshold": 0,
         "maintenance_reason": "",
         "return_date": ""
+    },
+    {
+        "asset_id": "1002",
+        "asset_name": "Microscope",
+        "asset_status": "Available",
+        "asset_type": "Non-consumable",
+        "asset_location": "Storage A",
+        "asset_quantity": 1,
+        "asset_description": "It makes things that are small look big",
+        "asset_threshold": 0
     }
 ]

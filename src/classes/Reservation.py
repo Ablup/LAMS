@@ -4,8 +4,10 @@
 
 from datetime import datetime
 import sys
-import main  # Assuming your Asset and User classes are in main.py
-from Log import Log  # Import the updated Log class
+
+from classes.Log import Log  # Import the updated Log class
+from classes.Asset import Asset
+from classes.User import User
 
 class Reservation:
     # Class variables
@@ -57,7 +59,7 @@ class Reservation:
         print(f"Reservation End: {self.time_end}")
         if self.booked_assets:
             print("Booked Assets:")
-            main.Asset.list_assets(self.booked_assets)
+            Asset.list_assets(self.booked_assets)
         else:
             print("No assets booked.")
 
@@ -72,19 +74,19 @@ class Reservation:
         booked_assets = []
         consumable_quantities = {}
 
-        main.Asset.list_assets_for_reservation(assets)
+        Asset.list_assets_for_reservation(assets)
 
         while True:
-            main.Asset.remove_unreservable_assets(temp_assets)
+            Asset.remove_unreservable_assets(temp_assets)
             user_asset_choice = input("Enter Name of Asset to be Booked (or press Enter to finish): ").strip()
             if user_asset_choice == "":
                 break
 
-            if not main.Asset.does_asset_exist(temp_assets, user_asset_choice):
+            if not Asset.does_asset_exist(temp_assets, user_asset_choice):
                 print("Asset doesn't exist or already booked.")
                 continue
 
-            asset = main.Asset.get_booked_asset(assets, user_asset_choice)
+            asset = Asset.get_booked_asset(assets, user_asset_choice)
 
             if asset.get_type() == "Consumable":
                 while True:
@@ -99,7 +101,7 @@ class Reservation:
                 consumable_quantities[asset.get_asset_name()] = quantity
 
             booked_assets.append(asset)
-            main.Asset.remove_already_booked(temp_assets, user_asset_choice)
+            Asset.remove_already_booked(temp_assets, user_asset_choice)
 
         if not booked_assets:
             print("No assets selected. Reservation cancelled.")
@@ -129,7 +131,7 @@ class Reservation:
             except ValueError:
                 print("Invalid format.")
 
-        if not main.Asset.asset_reservation_date_checker(booked_assets, start_dt):
+        if not Asset.asset_reservation_date_checker(booked_assets, start_dt):
             print("One or more assets already booked at that time.")
             return
 
@@ -140,7 +142,7 @@ class Reservation:
         reservations.append(new_reservation)
 
         # Update asset status and quantities
-        main.Asset.change_status_and_end_datetimes(booked_assets, end_dt, list(consumable_quantities.values()))
+        Asset.change_status_and_end_datetimes(booked_assets, end_dt, list(consumable_quantities.values()))
 
         print("Reservation successful!")
         new_reservation.print_reservation()

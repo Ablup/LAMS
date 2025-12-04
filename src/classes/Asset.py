@@ -8,7 +8,7 @@
 
 from classes.Alert import Alert
 from pathlib import Path
-alerter = Alert("dog")
+alerter = Alert()
 
 import json
 
