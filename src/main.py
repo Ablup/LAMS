@@ -75,7 +75,9 @@ def main():
         print("                    MAIN MENU                    ")
         print("-" * 50)
         print("1. Log In")
-        print("2. Exit Application")
+        print("2.Access Assets Menu")
+        print("3. Access Reservations Menu")
+        print("4. Exit Application")
         print("-" * 50)
 
         choice = input("Select an Option (1-2): ").strip()
@@ -102,10 +104,16 @@ def main():
                     print(">> Unknown Role. Contact Administrator.")
 
                 print("\nLogging Out...")
-
         elif choice == '2':
+            Asset.inventory_menu()
+        
+        elif choice == '3':
+
+        elif choice == '4':
             print("Exiting Application. Goodbye!")
             break
+
+        
 
         else:
             print("\033[31mInvalid Selection. Please Enter 1 or 2.\033[0m")
