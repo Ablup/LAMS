@@ -14,6 +14,7 @@ import json
 
 DATA_FILE = Path(__file__).parent.parent / "data" / "assets.json"
 
+#Edits the asset json
 def save_asset_to_JSON(assets):
     
     try: 
@@ -24,7 +25,7 @@ def save_asset_to_JSON(assets):
     except Exception: 
         print("Error saving")        
 
-
+#turns a json with assets into a list with assets.
 def parse_asset_JSON():
     loaded_assets = []
     try: 
@@ -33,7 +34,7 @@ def parse_asset_JSON():
 
         for item in data:
             new_asset = Asset(item['asset_id'],item['asset_name'],item['asset_status'],item['asset_type']
-                          ,item['asset_location'],item['asset_quantity'])
+                          ,item['asset_location'],item['asset_quantity'],item['asset_description'])
 
     
             new_asset.asset_threshold = item.get('asset_threshold',0)
@@ -43,7 +44,7 @@ def parse_asset_JSON():
             loaded_assets.append(new_asset)
 
     except FileNotFoundError:
-        print(f"JSON File '{json_file}' Not Found.")
+        print(f"JSON File '{DATA_FILE}' Not Found.")
         return None
     
     
@@ -58,16 +59,18 @@ class Asset:
     asset_location=None
     asset_quantity=None
     asset_threshold=None
+    asset_description=None
     
 
     #constructor
-    def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity):
+    def __init__(self,asset_id,asset_name,asset_status,asset_type,asset_location,asset_quantity,asset_description):
         self.asset_id=asset_id
         self.asset_name=asset_name
         self.asset_status=asset_status
         self.asset_type=asset_type
         self.asset_location=asset_location
         self.asset_quantity= int(asset_quantity)
+        self.asset_description=asset_description
         self.asset_threshold=0
         reservation_end_datetimes=[]
 
@@ -104,12 +107,15 @@ class Asset:
     
     def get_threshold(self)->str:
         return str(self.asset_threshold)  
+    
+    def get_description(self)->str:
+        return str(self.asset_description)
 
     def change_threshold(self,threshold):
         self.asset_threshold=threshold  
 
     def is_low_stock(self)->bool:
-        return self.asset_quantity< self.asset_threshold 
+        return int(self.asset_quantity)< int(self.asset_threshold) 
 
     def update_status(self,new_status):
         self.asset_status=new_status   
@@ -122,15 +128,21 @@ class Asset:
 
     #Adds a asset to the system.
     #Parms: Location of the asset
-def add_asset(assets):
+def add_asset(assets,role):
+
+    if role != "Lab Asset Manager":
+        print("Permission Denied!")
+        return
+
     id=input("Enter Asset ID: ")
     name=input("Enter Asset Name: ")
     status=input("Enter Status: ")
     location=input("Enter Asset Location: ")
     quantity_num=input("Enter quatity: ")
     asset_type = input("Enter Asset Type: ")
+    description = input("Enter Asset Description: ")
 
-    newAsset = Asset(id, name, status, asset_type, location, quantity_num)
+    newAsset = Asset(id, name, status, asset_type, location, quantity_num, description)
     assets.append(newAsset)
     save_asset_to_JSON(assets)
     
@@ -188,6 +200,9 @@ def edit_asset(assets,role):
                 print("Enter New Quantity:")
                 a.asset_quantity = int(input()) 
 
+                print ("Enter New Description: ")
+                a.asset_description = input()
+
                 print("Asset updated successfully.")
                 save_asset_to_JSON(assets)
                 break
@@ -211,6 +226,7 @@ def list_assets(assets):
         print("Type: "+a.get_type())
         print("Quantity: "+a.get_quantity())
         print("Threshold: "+a.get_threshold())
+        print("Description: "+a.get_description())
         print("---------------------------------------")
 
         if a.is_low_stock():
@@ -254,6 +270,7 @@ def search_assets(assets):
                 is_found = True
                 print("ID:       " + str(a.get_asset_id()))
                 print("Name:     " + a.get_asset_name())
+                print("Description:     "+ a.get_description())
                 print("Status:   " + a.get_status())
                 print("Location: " + a.get_location())
                 print("-----------------------------")
@@ -281,6 +298,7 @@ def search_assets(assets):
                 if user_category in a.get_type():
                     print("ID:       " + str(a.get_asset_id()))
                     print("Name:     " + a.get_asset_name())
+                    print("Description:     "+ a.get_description())
                     print("Status:   " + a.get_status())
                     print("Location: " + a.get_location())
                     print("-----------------------------")
@@ -300,6 +318,7 @@ def search_assets(assets):
                 if user_status in a.get_status():
                     print("ID:       " + str(a.get_asset_id()))
                     print("Name:     " + a.get_asset_name())
+                    print("Description:     "+ a.get_description())
                     print("Status:   " + a.get_status())
                     print("Location: " + a.get_location())
                     print("-----------------------------")
@@ -394,27 +413,26 @@ def inventory_menu(assets,role):
         user_choice = print_inventory_menu()
 
         if user_choice == 1:
-            add_asset(assets)
+            add_asset(assets,role)
         elif user_choice == 2:
             list_assets(assets)
         elif user_choice == 3:
-            update_asset_status(assets) 
+            update_asset_status(assets,role) 
         elif user_choice == 4:
-            set_threshold(assets)
+            set_threshold(assets,role)
         elif user_choice == 5:
             search_assets(assets)
         elif user_choice == 6:
-            edit_asset(assets)
+            edit_asset(assets,role)
         elif user_choice == 7:
-            delete_asset(assets)
+            delete_asset(assets,role)
         elif user_choice == 8:
             print("Exiting...")
             break
         else:
             print("Invalid selection, please try again.")
         
-        if user_choice == 4:
-            Asset.set_threshold(assets)
+      
 
 #group of functions to help with reservations
 def get_end_datetimes(self):
@@ -480,7 +498,7 @@ def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities
                     a.is_low_stock()
 
  # Remove a reservation end datetime when reservation is canceled
-    def remove_reservation_end(self, reservation_end):
+def remove_reservation_end(self, reservation_end):
         if hasattr(self, 'reservation_end_datetimes'):
             if reservation_end in self.reservation_end_datetimes:
                 self.reservation_end_datetimes.remove(reservation_end)
@@ -489,9 +507,11 @@ def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities
                 self.update_status("Available")
 
     # Restore consumable quantity when a reservation is canceled
-    def restore_quantity(self, quantity):
+def restore_quantity(self, quantity):
         if self.asset_type == "Consumable":
             self.asset_quantity += quantity
             if self.asset_quantity > self.asset_threshold:
                 # Optionally reset alerts or status
                 pass
+
+
