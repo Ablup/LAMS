@@ -232,7 +232,7 @@ def delete_asset(assets,role):
 
 
     del_asset = input("Which Asset do you want to delete?(Enter ID): ")
-    is_found = False;
+    is_found = False
 
     for a in assets:
             # Check if search term is in the asset name

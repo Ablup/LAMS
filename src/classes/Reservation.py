@@ -60,7 +60,8 @@ class Reservation:
         print(f"Reservation End: {self.time_end}")
         if self.booked_assets:
             print("Booked Assets:")
-            list_assets(self.booked_assets)
+            for a in self.booked_assets:
+                print("1. "+ a.get_asset_name())
         else:
             print("No assets booked.")
 
@@ -125,7 +126,7 @@ class Reservation:
             end_str = input("Enter reservation end (YYYY-MM-DD HH:MM:SS): ")
             try:
                 end_dt = datetime.strptime(end_str, "%Y-%m-%d %H:%M:%S")
-                if end_dt < start_dt:
+                if end_dt <= start_dt:
                     print("End time must be after start time.")
                     continue
                 break
@@ -260,9 +261,8 @@ class Reservation:
         print("2. Cancel a reservation")
         print("3. See all your current reservations")
         print("4. See all current reservations (Admin only)")
-        print("5. Set reminders")
-        print("6. Return to main menu")
-        print("7. Exit the application")
+        print("5. Return to main menu")
+        print("6. Exit the application")
 
         user_choice = input("Please enter your choice: ").strip()
         try:
@@ -274,7 +274,7 @@ class Reservation:
     def reservation_menu(current_user, assets, reservations):
         print("Welcome to the Reservation Menu!")
         user_choice = 0
-        while user_choice != 7:
+        while user_choice != 6:
             user_choice = Reservation.print_reservation_menu()
             if user_choice == 1:
                 Reservation.make_reservation(current_user, assets, reservations)
@@ -285,11 +285,9 @@ class Reservation:
             elif user_choice == 4:
                 Reservation.list_all_reservations(current_user, reservations)
             elif user_choice == 5:
-                print("Reminder feature not implemented yet.")
-            elif user_choice == 6:
                 print("Returning to main menu...")
                 return
-            elif user_choice == 7:
+            elif user_choice == 6:
                 sys.exit("Exiting Application. Goodbye!")
             else:
                 print("Invalid choice. Try again.")
