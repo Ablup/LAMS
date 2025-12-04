@@ -187,26 +187,27 @@ class Asset:
                     return False
         return True
 
-    @staticmethod    
-    def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities_list):
-        consumable_idx=0
-        for a in booked_assets:
-            for b in assets:
-                if b.get_asset_name()==a.get_asset_name():
-                    if b.get_type()!="Consumable":
-                        b.restore_quantity(-1)
-                        temp_quantity=b.get_quantity()
-                        if temp_quantity==0:
-                            b.update_status("Reserved")
-                        b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
-                    elif a.get_type()=="Consumable":
-                        b.restore_quantity(-quantities_list[consumable_idx])
-                        temp_quantity=b.get_quantity()
-                        if temp_quantity==0:
-                            b.update_status("Reserved")
-                        consumable_idx+=1
-                        b.is_low_stock()
+    @staticmethod
+    def change_status_and_end_datetimes(
+        assets, booked_assets, end_datetime, quantities_list
+    ):
+        consumable_idx = 0
+        for booked in booked_assets:
+            # Find the original asset in the main list
+            for original in assets:
+                if original.get_asset_id() == booked.get_asset_id():
+                    if original.get_type() == "Consumable":
+                        original.subtract_quantity(quantities_list[consumable_idx])
+                        consumable_idx += 1
+                        if original.is_low_stock():
+                            alerter.send_low_alert(original.get_asset_name())
+                    else:
+                        original.update_status("Reserved")
+                        original.set_reservation_end(
+                            end_datetime.strftime("%Y-%m-%d %H:%M:%S")
+                        )
         save_asset_to_JSON(assets)
+
 
 # ---- [Management Functions] ----
 
