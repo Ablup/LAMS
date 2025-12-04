@@ -1,9 +1,10 @@
 # Author: Abram Gallup
-# Purpose: Class representing a log entry in the system. Will store data in a JSON file.
+# Purpose: Class representing a log entry in the system. Will store data in usage_logs.json
 
 import json
 import os
 from datetime import datetime
+
 class Log:
 
     LOG_FILE = "data/usage_logs.json"
@@ -11,11 +12,13 @@ class Log:
     def __init__(self):
         self._ensure_log_file_exists()
 
+    # Ensure file exists
     def _ensure_log_file_exists(self):
         if not os.path.exists(self.LOG_FILE):
             with open(self.LOG_FILE, 'w') as f:
                 json.dump([], f)
 
+    # Load logs
     def load_logs(self):
         try:
             with open(self.LOG_FILE, 'r') as f:
@@ -23,29 +26,59 @@ class Log:
         except json.JSONDecodeError:
             return []
 
+    # Save logs
     def save_logs(self, logs):
         with open(self.LOG_FILE, 'w') as f:
             json.dump(logs, f, indent=4)
 
-    def record_reservation_log(self, user, reservation):
+       # --------------------------
+    # RECORD CANCELLATION + REMOVE RESERVATION + ASK FOR REASON
+    # --------------------------
+    def record_cancellation_log(self, user, reservation):
         logs = self.load_logs()
         new_log_id = len(logs) + 1
+        reservation_owner = reservation.get_reservation_maker()
 
-        log_entry = {
+        # Prompt user for cancellation reason
+        print("\nPlease enter the reason for cancelling this reservation:")
+        cancellation_reason = input("Reason: ").strip()
+
+        # Convert times for matching
+        start_str = reservation.get_time_start().strftime("%Y-%m-%d %H:%M:%S")
+        end_str = reservation.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
+
+        # STEP 1 — Remove the matching reservation entry
+        logs = [
+            entry for entry in logs
+            if not (
+                entry.get("log_type") == "Reservation" and
+                entry.get("reservation_owner") == reservation_owner and
+                entry.get("start_time") == start_str and
+                entry.get("end_time") == end_str
+            )
+        ]
+
+        # STEP 2 — Add new cancellation log
+        cancel_entry = {
+            "log_id": new_log_id,
+            "log_type": "Cancellation",
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "user_id": user.get_username(),
-            "start_time": reservation.time_start,
-            "end_time": reservation.time_end,
-            "asset_id": [asset.get_asset_name() for asset in reservation.booked_assets],
+            "canceled_reservation_owner": reservation_owner,
+            "start_time": start_str,
+            "end_time": end_str,
+            "assets": [asset.get_asset_name() for asset in reservation.booked_assets],
             "status": [asset.get_status() for asset in reservation.booked_assets],
-            "log_id": new_log_id
+            "consumables": reservation.consumable_quantities,
+            "cancellation_reason": cancellation_reason
         }
 
-        logs.append(log_entry)
+        logs.append(cancel_entry)
         self.save_logs(logs)
 
-        print("\n[LOG RECORDED] Usage log saved successfully.")
-
+        print("\n[LOG RECORDED] Reservation removed and cancellation stored in usage_logs.json")
+        
+    # Pretty print logs
     def print_logs(self):
         logs = self.load_logs()
         print("\n----- USAGE LOGS -----")
@@ -54,45 +87,13 @@ class Log:
             return
 
         for entry in logs:
-            print(f"\nUser: {entry['user_id']}")
-            print(f"Timestamp: {entry['timestamp']}")
-            print(f"Start: {entry['start_time']}")
-            print(f"End: {entry['end_time']}")
-            print(f"Assets: {entry['asset_id']}")
-            print(f"Status: {entry['status']}")
-            print(f"Log ID: {entry['log_id']}")
+            print("\nLog ID:", entry["log_id"])
+            print("Type:", entry.get("log_type", "Unknown"))
+            print("Timestamp:", entry["timestamp"])
+            print("User:", entry["user_id"])
+            print("Start:", entry["start_time"])
+            print("End:", entry["end_time"])
+            print("Assets:", entry["assets"])
+            print("Status:", entry["status"])
+            print("Consumables:", entry["consumables"])
             print("-" * 40)
-
-    """ Getters, currently not being used
-
-    def get_log_id(self):
-        return self._log_id
-
-    def get_timestamp(self):
-        return self._timestamp
-
-    def get_user_id(self):
-        return self._user_id
-
-    def get_description(self) -> str:
-        return self._description
-    """
-def record_cancellation_log(self, user, reservation):
-        logs = self.load_logs()
-        new_log_id = len(logs) + 1
-
-        log_entry = {
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "user_id": user.get_username(),
-            "canceled_reservation_owner": reservation.get_reservation_maker(),
-            "start_time": reservation.get_time_start(),
-            "end_time": reservation.get_time_end(),
-            "asset_id": [asset.get_asset_name() for asset in reservation.booked_assets],
-            "status": [asset.get_status() for asset in reservation.booked_assets],
-            "log_type": "Cancellation",
-            "log_id": new_log_id
-        }
-
-        logs.append(log_entry)
-        self.save_logs(logs)
-        print("\n[LOG RECORDED] Cancellation log saved successfully.")

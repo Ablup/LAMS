@@ -105,11 +105,17 @@ def main():
 
                 print("\nLogging Out...")
         elif choice == '2':
-            Asset.inventory_menu()
+            assets=Asset.parse_asset_JSON()
+            Asset.print_inventory(assets,current_user.get_role())
+            
         
         elif choice == '3':
-
+            
+        
         elif choice == '4':
+
+
+        elif choice == '5':
             print("Exiting Application. Goodbye!")
             break
 
