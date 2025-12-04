@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 
 from classes.Asset import Asset, list_assets
-from classes.Log import Log  # Import the updated Log class
+from classes.Log import Log
 from classes.User import User
 
 
@@ -59,10 +59,17 @@ class Reservation:
         print(f"Reservation Owner: {self.reservation_maker}")
         print(f"Reservation Start: {self.time_start}")
         print(f"Reservation End: {self.time_end}")
+
         if self.booked_assets:
             print("Booked Assets:")
             for a in self.booked_assets:
-                print("1. " + a.get_asset_name())
+                name = a.get_asset_name()
+                # Check if this asset has a specific quantity recorded
+                if name in self.consumable_quantities:
+                    qty = self.consumable_quantities[name]
+                    print(f" - {name} (Qty: {qty})")
+                else:
+                    print(f" - {name}")
         else:
             print("No assets booked.")
 
@@ -268,7 +275,7 @@ class Reservation:
             reservation_number += 1
 
     # --------------------------
-    # Remove Expired (NEW METHOD)
+    # Remove Expired
     # --------------------------
     @staticmethod
     def remove_expired_reservations(assets, reservations):
@@ -280,10 +287,8 @@ class Reservation:
             # If the end time has passed
             if res.get_time_end() < now:
                 # We need to tell the assets involved that this time block is free
-                # so the JSON file doesn't stay cluttered with old dates.
                 for asset in res.booked_assets:
                     if asset.get_type() != "Consumable":
-                        # Ensure we match the string format stored in JSON/Asset class
                         time_str = res.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
                         asset.remove_reservation_end(time_str)
 
@@ -295,8 +300,6 @@ class Reservation:
     # --------------------------
     @staticmethod
     def print_reservation_menu():
-        # FIX: Removed the erroneous call to log.remove_expired_reservations()
-
         print("Would you like to:")
         print("1. Book a reservation")
         print("2. Cancel a reservation")
@@ -315,7 +318,7 @@ class Reservation:
     def reservation_menu(current_user, assets, reservations):
         print("Welcome to the Reservation Menu!")
 
-        # FIX: Clean up expired reservations here, where we have access to the list
+        # Clean up expired reservations here
         Reservation.remove_expired_reservations(assets, reservations)
 
         user_choice = 0
@@ -340,8 +343,8 @@ class Reservation:
     @staticmethod
     def load_reservations_from_logs(all_assets):
         """
-        Parse the usage_logs.json and return a list of active Reservation objects
-        (ignores cancelled reservations).
+        Parse the usage_logs.json and return a list of active Reservation objects.
+        Now correctly handles cases where items are only listed in 'consumables'.
         """
         log = Log()
         logs = log.load_logs()
@@ -371,19 +374,25 @@ class Reservation:
                 # Create a new Reservation object
                 res = Reservation(entry.get("reservation_owner"), start_dt, end_dt)
 
-                # Store booked assets and consumables
+                # Store consumable quantities
+                res.consumable_quantities = entry.get("consumables", {})
+
+                # --- FIX: Combine assets list AND consumable keys ---
                 asset_names = entry.get("assets", [])
+                consumable_names = list(res.consumable_quantities.keys())
+
+                # Use a set to avoid duplicates if an item appears in both
+                all_names_to_lookup = list(set(asset_names + consumable_names))
+
                 real_asset_objects = []
 
-                for name in asset_names:
+                for name in all_names_to_lookup:
                     # Use the Asset class to find the real object by name
                     found_asset = Asset.get_booked_asset(all_assets, name)
                     if found_asset:
                         real_asset_objects.append(found_asset)
 
                 res.booked_assets = real_asset_objects
-
-                res.consumable_quantities = entry.get("consumables", {})
 
                 reservations.append(res)
 
