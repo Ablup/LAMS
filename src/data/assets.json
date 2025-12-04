@@ -1,24 +1,122 @@
 [
-    {
-        "asset_id": "1001",
-        "asset_name": "SolidWorks",
-        "asset_status": "Available",
-        "asset_type": "Software",
-        "asset_location": "Storage A",
-        "asset_quantity": 1,
-        "asset_description": "item desc this is a item",
-        "asset_threshold": 0,
-        "maintenance_reason": "",
-        "return_date": ""
-    },
-    {
-        "asset_id": "1002",
-        "asset_name": "Microscope",
-        "asset_status": "Available",
-        "asset_type": "Non-consumable",
-        "asset_location": "Storage A",
-        "asset_quantity": 1,
-        "asset_description": "It makes things that are small look big",
-        "asset_threshold": 0
-    }
+  {
+    "asset_id": "1001",
+    "asset_name": "SolidWorks 2024",
+    "asset_status": "Available",
+    "asset_type": "Software",
+    "asset_location": "Server - License Server 1",
+    "asset_quantity": 50,
+    "asset_description": "3D CAD design software network license.",
+    "asset_threshold": 0,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1002",
+    "asset_name": "Leica Digital Microscope",
+    "asset_status": "Available",
+    "asset_type": "Non-consumable",
+    "asset_location": "Lab Bench 4",
+    "asset_quantity": 3,
+    "asset_description": "High-resolution digital microscope with USB output.",
+    "asset_threshold": 1,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1003",
+    "asset_name": "Tektronix Oscilloscope",
+    "asset_status": "Under Maintenance",
+    "asset_type": "Non-consumable",
+    "asset_location": "Repair Bay",
+    "asset_quantity": 1,
+    "asset_description": "100 MHz 4-channel digital storage oscilloscope.",
+    "asset_threshold": 1,
+    "maintenance_reason": "Calibration required",
+    "return_date": "2023-11-15"
+  },
+  {
+    "asset_id": "1004",
+    "asset_name": "PLA Filament (White)",
+    "asset_status": "Available",
+    "asset_type": "Consumable",
+    "asset_location": "Cabinet C - Shelf 2",
+    "asset_quantity": 8,
+    "asset_description": "1kg Spool of 1.75mm PLA filament for 3D printing.",
+    "asset_threshold": 2,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1005",
+    "asset_name": "Fluke Multimeter",
+    "asset_status": "Available",
+    "asset_type": "Non-consumable",
+    "asset_location": "Tool Drawer 1",
+    "asset_quantity": 12,
+    "asset_description": "Industrial True-RMS Multimeter.",
+    "asset_threshold": 5,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1006",
+    "asset_name": "MATLAB License",
+    "asset_status": "Available",
+    "asset_type": "Software",
+    "asset_location": "Cloud Portal",
+    "asset_quantity": 100,
+    "asset_description": "Standard academic license for numerical computing.",
+    "asset_threshold": 0,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1007",
+    "asset_name": "Safety Goggles",
+    "asset_status": "Available",
+    "asset_type": "Non-consumable",
+    "asset_location": "Entrance Locker",
+    "asset_quantity": 28,
+    "asset_description": "Anti-fog impact resistant safety eyewear.",
+    "asset_threshold": 10,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1008",
+    "asset_name": "Arduino Starter Kit",
+    "asset_status": "Available",
+    "asset_type": "Non-consumable",
+    "asset_location": "Cabinet A",
+    "asset_quantity": 15,
+    "asset_description": "Uno R3 board with breadboard and jumper wires.",
+    "asset_threshold": 3,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1009",
+    "asset_name": "Isopropyl Alcohol (99%)",
+    "asset_status": "Low Stock",
+    "asset_type": "Consumable",
+    "asset_location": "Flammables Cabinet",
+    "asset_quantity": 1,
+    "asset_description": "500ml bottle for electronics cleaning.",
+    "asset_threshold": 2,
+    "maintenance_reason": "",
+    "return_date": ""
+  },
+  {
+    "asset_id": "1010",
+    "asset_name": "Soldering Station",
+    "asset_status": "Available",
+    "asset_type": "Non-consumable",
+    "asset_location": "Workbench 2",
+    "asset_quantity": 4,
+    "asset_description": "Temperature controlled ESD safe soldering station.",
+    "asset_threshold": 0,
+    "maintenance_reason": "",
+    "return_date": ""
+  }
 ]
