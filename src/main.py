@@ -115,7 +115,7 @@ def main():
                     while choice !=4:
                         print("1.Access Assets Menu")
                         print("2. Access Reservations Menu")
-                        print("3.Access Reservations Menu")
+                        print("3.Print Logs")
                         print("4.Exit Application")
                         choice=input("Choose an Option: ")
                         if choice=="1":
