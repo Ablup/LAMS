@@ -1,19 +1,73 @@
 [
-    {
-        "log_id": 2,
-        "log_type": "Cancellation",
-        "timestamp": "2025-12-04 14:27:51",
-        "user_id": "r_student",
-        "canceled_reservation_owner": "r_student",
-        "start_time": "2025-12-12 10:55:21",
-        "end_time": "2025-12-12 10:55:21",
-        "assets": [
-            "Soldering Station"
-        ],
-        "status": [
-            "Reserved"
-        ],
-        "consumables": {},
-        "cancellation_reason": "I didn't wan't to go got sick"
-    }
+  {
+    "log_id": 2,
+    "log_type": "Cancellation",
+    "timestamp": "2025-12-04 14:27:51",
+    "user_id": "r_student",
+    "canceled_reservation_owner": "r_student",
+    "start_time": "2025-12-12 10:55:21",
+    "end_time": "2025-12-12 10:55:21",
+    "assets": ["Soldering Station"],
+    "status": ["Reserved"],
+    "consumables": {},
+    "cancellation_reason": "I didn't wan't to go got sick"
+  },
+  {
+    "log_id": 3,
+    "log_type": "Reservation",
+    "timestamp": "2025-12-04 09:15:00",
+    "user_id": "j_doe_student",
+    "start_time": "2025-12-12 09:00:00",
+    "end_time": "2025-12-12 10:55:21",
+    "assets": ["Soldering Station"],
+    "status": ["Reserved"],
+    "consumables": {},
+    "notes": "Senior capstone project soldering work."
+  },
+  {
+    "log_id": 4,
+    "log_type": "Maintenance",
+    "timestamp": "2025-12-03 16:45:10",
+    "user_id": "lab_manager",
+    "assets": ["SolidWorks 2024"],
+    "status": ["Out of Service"],
+    "maintenance_reason": "Because I want to",
+    "expected_return": "2027-02-21",
+    "notes": "Admin initiated shutdown of license server."
+  },
+  {
+    "log_id": 5,
+    "log_type": "Maintenance",
+    "timestamp": "2023-11-01 08:30:00",
+    "user_id": "lab_technician",
+    "assets": ["Tektronix Oscilloscope"],
+    "status": ["Under Maintenance"],
+    "maintenance_reason": "Calibration required",
+    "expected_return": "2023-11-15",
+    "notes": "Sent to vendor for annual calibration. (Overdue)"
+  },
+  {
+    "log_id": 6,
+    "log_type": "Usage",
+    "timestamp": "2025-12-04 13:10:22",
+    "user_id": "s_smith_student",
+    "assets": [],
+    "consumables": {
+      "Isopropyl Alcohol (99%)": 1
+    },
+    "status": ["Low Stock"],
+    "notes": "Cleaning PCB. Stock dropped below threshold (2)."
+  },
+  {
+    "log_id": 7,
+    "log_type": "Restock",
+    "timestamp": "2025-12-01 10:00:00",
+    "user_id": "lab_manager",
+    "assets": ["Safety Goggles"],
+    "consumables": {},
+    "quantity_added": 10,
+    "new_total": 28,
+    "status": ["Available"],
+    "notes": "Monthly PPE restocking."
+  }
 ]
