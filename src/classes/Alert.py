@@ -1,7 +1,7 @@
 # Author: Brendon Wong
 
 class Alert:
-    def __init__(self, users):
+    def __init__(self):
         pass
 
     def alert_type(self, status, item=None):
