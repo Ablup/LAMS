@@ -256,6 +256,7 @@ class Reservation:
     # --------------------------
     @staticmethod
     def print_reservation_menu():
+        log.remove_expired_reservations()
         print("Would you like to:")
         print("1. Book a reservation")
         print("2. Cancel a reservation")
