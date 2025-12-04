@@ -27,6 +27,7 @@ def login(failed_attempts, lockout):
 
         # ----- FR-09: Check Lockout Status -----
         if username in lockout:
+            password = input("Enter Password: ").strip()
             now = datetime.datetime.now()
             if now < lockout[username]:
                 remaining = int((lockout[username] - now).total_seconds() // 60) + 1
