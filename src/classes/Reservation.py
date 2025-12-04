@@ -268,13 +268,34 @@ class Reservation:
             reservation_number += 1
 
     # --------------------------
+    # Remove Expired (NEW METHOD)
+    # --------------------------
+    @staticmethod
+    def remove_expired_reservations(assets, reservations):
+        """Checks for reservations that have ended and removes them from the active list."""
+        now = datetime.now()
+        # Iterate backwards to safely remove items from list while iterating
+        for i in range(len(reservations) - 1, -1, -1):
+            res = reservations[i]
+            # If the end time has passed
+            if res.get_time_end() < now:
+                # We need to tell the assets involved that this time block is free
+                # so the JSON file doesn't stay cluttered with old dates.
+                for asset in res.booked_assets:
+                    if asset.get_type() != "Consumable":
+                        # Ensure we match the string format stored in JSON/Asset class
+                        time_str = res.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
+                        asset.remove_reservation_end(time_str)
+
+                # Remove from the local runtime list
+                reservations.pop(i)
+
+    # --------------------------
     # Reservation menu
     # --------------------------
     @staticmethod
     def print_reservation_menu():
-        # FIX: Instantiate Log() before calling method
-        log = Log()
-        log.remove_expired_reservations()
+        # FIX: Removed the erroneous call to log.remove_expired_reservations()
 
         print("Would you like to:")
         print("1. Book a reservation")
@@ -293,6 +314,10 @@ class Reservation:
     @staticmethod
     def reservation_menu(current_user, assets, reservations):
         print("Welcome to the Reservation Menu!")
+
+        # FIX: Clean up expired reservations here, where we have access to the list
+        Reservation.remove_expired_reservations(assets, reservations)
+
         user_choice = 0
         while user_choice != 6:
             user_choice = Reservation.print_reservation_menu()
