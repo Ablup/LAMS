@@ -130,3 +130,33 @@ class Log:
             print("Status:", entry["status"])
             print("Consumables:", entry["consumables"])
             print("-" * 40)
+            
+    def remove_expired_reservations(self):
+        logs = self.load_logs()
+        now = datetime.now()
+    
+        cleaned_logs = []
+    
+        for entry in logs:
+            # Only check reservation entries
+            if entry.get("log_type") == "Reservation":
+                end_time_str = entry.get("end_time")
+    
+                try:
+                    end_time = datetime.strptime(end_time_str, "%Y-%m-%d %H:%M:%S")
+                except ValueError:
+                    # If date is malformed, keep the entry instead of crashing
+                    cleaned_logs.append(entry)
+                    continue
+    
+                # Skip (delete) expired reservations
+                if end_time <= now:
+                    continue
+    
+            # Keep everything else (non-expired reservations, cancellations, etc)
+            cleaned_logs.append(entry)
+    
+        # Save updated logs
+        self.save_logs(cleaned_logs)
+        print("[LOG UPDATED] Expired reservations removed from logs.json.")
+        
