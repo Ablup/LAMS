@@ -94,7 +94,7 @@ class Reservation:
                 while True:
                     try:
                         quantity = int(input(f"Enter quantity for {user_asset_choice} (1-{asset.get_quantity()}): "))
-                        if 1 <= quantity <= asset.get_quantity():
+                        if 1 <= int(quantity) <= int(asset.get_quantity()):
                             break
                         else:
                             print("Invalid quantity.")

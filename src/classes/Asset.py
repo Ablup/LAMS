@@ -176,7 +176,7 @@ class Asset:
                         b.update_status("Reserved")
                         b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
                     elif a.get_type()=="Consumable":
-                        b.subtract_quantity(quantities_list[consumable_idx])
+                        b.restore_quantity(-quantities_list[consumable_idx])
                         consumable_idx+=1
                         b.is_low_stock()
         save_asset_to_JSON(assets)
