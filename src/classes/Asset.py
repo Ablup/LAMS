@@ -1,7 +1,7 @@
 # Author: Noah Gregie
 # Editor: Ethan Short
 # Declaration of the asset class
-# date: 10/28/25
+# date: 12/04/25
 # Supported User Stories:
 #   E4-UR-01, E4-UR-02, E4-UR-03
 
