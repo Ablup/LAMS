@@ -4,10 +4,12 @@
 import json
 import os
 from datetime import datetime
+from pathlib import Path
 
+DATA_FILE = Path(__file__).parent.parent / "data" / "logs.json"
 class Log:
 
-    LOG_FILE = "data/usage_logs.json"
+    LOG_FILE = DATA_FILE
 
     def __init__(self):
         self._ensure_log_file_exists()
@@ -31,7 +33,38 @@ class Log:
         with open(self.LOG_FILE, 'w') as f:
             json.dump(logs, f, indent=4)
 
+
+
+
+     
        # --------------------------
+
+    def record_reservation_log(self, user, reservation):
+        logs = self.load_logs()
+        new_log_id = len(logs) + 1
+        
+        # Extract asset names and statuses safely
+        asset_names = [a.get_asset_name() for a in reservation.booked_assets]
+        asset_statuses = [a.get_status() for a in reservation.booked_assets]
+        
+        # Create the log entry dictionary
+        log_entry = {
+            "log_id": new_log_id,
+            "log_type": "Reservation",
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "user_id": user.get_username(),
+            "reservation_owner": reservation.get_reservation_maker(),
+            "start_time": reservation.get_time_start().strftime("%Y-%m-%d %H:%M:%S"),
+            "end_time": reservation.get_time_end().strftime("%Y-%m-%d %H:%M:%S"),
+            "assets": asset_names,
+            "status": asset_statuses,
+            "consumables": reservation.consumable_quantities
+        }
+
+        # Save to file
+        logs.append(log_entry)
+        self.save_logs(logs)
+        print("\n[LOG RECORDED] Reservation saved to usage_logs.json")   
     # RECORD CANCELLATION + REMOVE RESERVATION + ASK FOR REASON
     # --------------------------
     def record_cancellation_log(self, user, reservation):

@@ -6,8 +6,9 @@ from datetime import datetime
 import sys
 
 from classes.Log import Log  # Import the updated Log class
-from classes.Asset import Asset
+from classes.Asset import Asset 
 from classes.User import User
+from classes.Asset import list_assets
 
 class Reservation:
     # Class variables
@@ -59,7 +60,7 @@ class Reservation:
         print(f"Reservation End: {self.time_end}")
         if self.booked_assets:
             print("Booked Assets:")
-            Asset.list_assets(self.booked_assets)
+            list_assets(self.booked_assets)
         else:
             print("No assets booked.")
 
@@ -74,7 +75,7 @@ class Reservation:
         booked_assets = []
         consumable_quantities = {}
 
-        Asset.list_assets_for_reservation(assets)
+        list_assets(assets)
 
         while True:
             Asset.remove_unreservable_assets(temp_assets)
@@ -142,7 +143,7 @@ class Reservation:
         reservations.append(new_reservation)
 
         # Update asset status and quantities
-        Asset.change_status_and_end_datetimes(booked_assets, end_dt, list(consumable_quantities.values()))
+        Asset.change_status_and_end_datetimes(assets,booked_assets, end_dt, list(consumable_quantities.values()))
 
         print("Reservation successful!")
         new_reservation.print_reservation()
@@ -294,7 +295,7 @@ class Reservation:
                 print("Invalid choice. Try again.")
 
     @staticmethod
-    def load_reservations_from_logs():
+    def load_reservations_from_logs(all_assets):
         """
         Parse the usage_logs.json and return a list of active Reservation objects
         (ignores cancelled reservations).
@@ -325,7 +326,17 @@ class Reservation:
                 res = Reservation(entry.get("reservation_owner"), start_dt, end_dt)
 
                 # Store booked assets and consumables
-                res.booked_assets = entry.get("assets", [])
+                asset_names = entry.get("assets", [])
+                real_asset_objects = []
+                
+                for name in asset_names:
+                    # Use the Asset class to find the real object by name
+                    found_asset = Asset.get_booked_asset(all_assets, name)
+                    if found_asset:
+                        real_asset_objects.append(found_asset)
+                
+                res.booked_assets = real_asset_objects
+
                 res.consumable_quantities = entry.get("consumables", {})
 
                 reservations.append(res)

@@ -1,6 +1,9 @@
 # Author: Solomon Batenhorst
 
 import json
+from pathlib import Path
+DATA_FILE = Path(__file__).parent.parent / "data" / "users.json"
+
 
 class User:
     def __init__(self, username, password, role):
@@ -21,9 +24,9 @@ class User:
 
     # ----- [Methods] -----
     @staticmethod
-    def login_user(username, password, json_file='data/users.json'):
+    def login_user(username, password):
         try:
-            with open(json_file, 'r') as f:
+            with open(DATA_FILE, 'r') as f:
                 users = json.load(f)
 
             for user_data in users:
@@ -34,5 +37,5 @@ class User:
             return None
 
         except FileNotFoundError:
-            print(f"JSON File '{json_file}' Not Found.")
+            print(f"JSON File '{DATA_FILE}' Not Found.")
             return None

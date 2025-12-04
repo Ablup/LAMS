@@ -105,7 +105,7 @@ def main():
                             inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
                             assets=Asset.parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
+                            reservations=Reservation.load_reservations_from_logs(assets)
                             Reservation.reservation_menu(current_user,assets,reservations)
                         elif choice=="3":
                             print("Exiting Application. Goodbye!")
@@ -117,7 +117,7 @@ def main():
                     while choice !=4:
                         print("1.Access Assets Menu")
                         print("2. Access Reservations Menu")
-                        print("3.Access Reservations Menu")
+                        print("3.Access Logs Menu")
                         print("4.Exit Application")
                         choice=input("Choose an Option: ")
                         if choice=="1":
@@ -125,7 +125,7 @@ def main():
                             inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
                             assets = parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
+                            reservations=Reservation.load_reservations_from_logs(assets)
                             Reservation.reservation_menu(current_user,assets,reservations)
                         elif choice=="3": 
                             log = Log()
@@ -149,7 +149,7 @@ def main():
                             inventory_menu(assets,current_user.get_role())
                         elif choice=="2":
                             assets=Asset.parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
+                            reservations=Reservation.load_reservations_from_logs(assets)
                             Reservation.reservation_menu(current_user,assets,reservations)
                         elif choice=="3":
                             print("Exiting Application. Goodbye!")
