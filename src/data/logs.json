@@ -1,1 +1,18 @@
-
+[
+    {
+        "log_id": 1,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-04 09:37:24",
+        "user_id": "r_student",
+        "reservation_owner": "r_student",
+        "start_time": "2025-12-12 10:55:21",
+        "end_time": "2025-12-12 10:55:21",
+        "assets": [
+            "Soldering Station"
+        ],
+        "status": [
+            "Reserved"
+        ],
+        "consumables": {}
+    }
+]

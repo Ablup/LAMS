@@ -4,10 +4,11 @@
     "asset_name": "SolidWorks 2024",
     "asset_status": "Available",
     "asset_type": "Software",
-    "asset_location": "Server - License Server 1",
+    "asset_location": "Server - Lincense Server 2",
     "asset_quantity": 50,
-    "asset_description": "3D CAD design software network license.",
+    "asset_description": "3D CAD design software network licnese.",
     "asset_threshold": 0,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -20,6 +21,7 @@
     "asset_quantity": 3,
     "asset_description": "High-resolution digital microscope with USB output.",
     "asset_threshold": 1,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -32,6 +34,7 @@
     "asset_quantity": 1,
     "asset_description": "100 MHz 4-channel digital storage oscilloscope.",
     "asset_threshold": 1,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "Calibration required",
     "return_date": "2023-11-15"
   },
@@ -44,6 +47,7 @@
     "asset_quantity": 8,
     "asset_description": "1kg Spool of 1.75mm PLA filament for 3D printing.",
     "asset_threshold": 2,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -56,6 +60,7 @@
     "asset_quantity": 12,
     "asset_description": "Industrial True-RMS Multimeter.",
     "asset_threshold": 5,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -68,6 +73,7 @@
     "asset_quantity": 100,
     "asset_description": "Standard academic license for numerical computing.",
     "asset_threshold": 0,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -80,6 +86,7 @@
     "asset_quantity": 28,
     "asset_description": "Anti-fog impact resistant safety eyewear.",
     "asset_threshold": 10,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -92,6 +99,7 @@
     "asset_quantity": 15,
     "asset_description": "Uno R3 board with breadboard and jumper wires.",
     "asset_threshold": 3,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
@@ -104,18 +112,20 @@
     "asset_quantity": 1,
     "asset_description": "500ml bottle for electronics cleaning.",
     "asset_threshold": 2,
+    "reservation_end_datetimes": [],
     "maintenance_reason": "",
     "return_date": ""
   },
   {
     "asset_id": "1010",
     "asset_name": "Soldering Station",
-    "asset_status": "Available",
+    "asset_status": "Reserved",
     "asset_type": "Non-consumable",
     "asset_location": "Workbench 2",
     "asset_quantity": 4,
     "asset_description": "Temperature controlled ESD safe soldering station.",
     "asset_threshold": 0,
+    "reservation_end_datetimes": ["2025-12-12 10:55:21"],
     "maintenance_reason": "",
     "return_date": ""
   }
