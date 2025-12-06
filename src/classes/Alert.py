@@ -28,6 +28,11 @@ class Alert:
         with open(Alert.FILE, "w") as file:
             json.dump(alerts, file, indent=4)
 
+    @staticmethod
+    def permission_denied_alert(user):
+        """Sends an alert if a user is trying to acces something they aren't allowed"""
+        print("\033[33m\n=== ALERT ===\nPermission Denied\n=============\033[0m")
+        Alert.save_alerts("Permission Denied", user)
 
     # --- Login Alerts (FR-09) ---
     @staticmethod
@@ -36,7 +41,6 @@ class Alert:
         print("\033[33m\n=== ALERT ===\nIncorrect username or password\n=============\033[0m")
         Alert.save_alerts("Incorrect username or password", user)
         
-
     @staticmethod
     def notify_asset_manager_of_lockout(user):
         """Notifies asset manager when a user is locked out of their account"""

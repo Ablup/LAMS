@@ -214,7 +214,7 @@ class Asset:
 
 def add_asset(assets, role):
     if role != "Lab Asset Manager":
-        print("⛔ Permission Denied!")
+        alerter.permission_denied_alert(role)
         return
 
     print("\n--- Add New Asset ---")
@@ -236,7 +236,7 @@ def add_asset(assets, role):
 
 def delete_asset(assets, role):
     if role != "Lab Asset Manager":
-        print("⛔ Permission Denied!")
+        alerter.permission_denied_alert(role)
         return
 
     target_id = input("Enter ID of Asset to delete: ").strip()
@@ -257,7 +257,7 @@ def delete_asset(assets, role):
 
 def edit_asset(assets, role):
     if role != "Lab Asset Manager":
-        print("⛔ Permission Denied!")
+        alerter.permission_denied_alert(role)
         return
 
     print("\n--- Edit Asset ---")
@@ -363,7 +363,7 @@ def search_assets(assets):
 
 def set_threshold(assets, role):
     if role != "Lab Asset Manager":
-        print("⛔ Permission Denied!")
+        alerter.permission_denied_alert(role)
         return
 
     target_id = input("Enter Asset ID: ").strip()
@@ -379,7 +379,7 @@ def set_threshold(assets, role):
 
 def update_asset_status(assets, role):
     if role != "Lab Asset Manager":
-        print("⛔ Permission Denied!")
+        alerter.permission_denied_alert(role)
         return
 
     # Helper list

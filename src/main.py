@@ -48,11 +48,6 @@ def login(failed_attempts, lockout):
 
         if authenticated_user:
             alerter.alert_success(authenticated_user.get_username())
-            
-            """print(
-                f"\n\033[33mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m"
-            )"""
-
             failed_attempts[username] = 0
             return authenticated_user
         else:
