@@ -322,8 +322,7 @@ def list_assets(assets):
         print(f"Description: {a.get_description()}")
 
         if a.is_low_stock():
-            print(f"⚠️ LOW STOCK WARNING (Threshold: {a.get_threshold()})")
-            alerter.send_low_alert(a.get_asset_name())
+            alerter.send_low_alert(a.get_threshold())
 
 
 def search_assets(assets):
@@ -409,7 +408,6 @@ def update_asset_status(assets, role):
                 alerter.send_status_alert("Restored", "Available")
 
             save_asset_to_JSON(assets)
-            print("Status Updated.")
             return
     print("Asset not found.")
 

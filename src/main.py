@@ -8,6 +8,10 @@ from classes.Asset import inventory_menu, parse_asset_JSON
 from classes.Log import Log
 from classes.Reservation import Reservation
 from classes.User import User
+from classes.Alert import Alert
+
+# Initialize the Alert class
+alerter = Alert()
 
 # -----[ Helper Functions] -----
 
@@ -31,9 +35,7 @@ def login(failed_attempts, lockout):
             now = datetime.datetime.now()
             if now < lockout[username]:
                 remaining = int((lockout[username] - now).total_seconds() // 60) + 1
-                print(
-                    f"\n\033[31m[ACCESS DENIED] Account Locked. Try Again in {remaining} Minutes.\033[0m"
-                )
+                alerter.send_account_lockout(remaining)
                 continue
             else:
                 del lockout[username]
@@ -45,27 +47,26 @@ def login(failed_attempts, lockout):
         authenticated_user = User.login_user(username, password)
 
         if authenticated_user:
-            print(
-                f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m"
-            )
+            alerter.alert_success(authenticated_user.get_username())
+            
+            """print(
+                f"\n\033[33mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m"
+            )"""
+
             failed_attempts[username] = 0
             return authenticated_user
         else:
             current_fails = failed_attempts.get(username, 0) + 1
             failed_attempts[username] = current_fails
-            print(f"\n\033[31m[ERROR] Invalid Username or Password.\033[0m")
+            alerter.alert_failed_login_attempt()
             print(f"Attempt {current_fails} of 5.")
 
             if current_fails >= 5:
-                print(
-                    "\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m"
-                )
+                alerter.send_account_lockout(10)
                 lockout[username] = datetime.datetime.now() + datetime.timedelta(
                     minutes=10
                 )
-                print(
-                    f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m"
-                )
+                alerter.notify_asset_manager_of_lockout(username)
                 failed_attempts[username] = 0
 
 
