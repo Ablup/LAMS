@@ -127,23 +127,42 @@ class Log:
             return
 
         for entry in logs:
+            print("\nLog ID:", entry["log_id"])
+            print("Type:", entry.get("log_type", "Unknown"))
+            print("Timestamp:", entry["timestamp"])
+            print("User:", entry["user_id"])
+            print("Start:", entry["start_time"])
+            print("End:", entry["end_time"])
+            print("Assets:", entry["assets"])
+            print("Status:", entry["status"])
+            print("Consumables:", entry["consumables"])
             print("-" * 40)
-            print(f"Log ID:    {entry.get('log_id', 'N/A')}")
-            print(f"Type:      {entry.get('log_type', 'Unknown')}")
-            print(f"Timestamp: {entry.get('timestamp', 'N/A')}")
-            print(f"User:      {entry.get('user_id', 'N/A')}")
-            print(f"Start:     {entry.get('start_time', 'N/A')}")
-            print(f"End:       {entry.get('end_time', 'N/A')}")
-            print(f"Assets:    {entry.get('assets', [])}")
-
-            # Robust Check for Consumables
-            consumables = entry.get("consumables", {})
-            if consumables:
-                print(f"Consumables: {consumables}")
-
-            # Robust Check for Cancellation Reason
-            reason = entry.get("cancellation_reason")
-            if reason:
-                print(f"Reason:    {reason}")
-
-            print("-" * 40)
+    def remove_expired_reservations(self):
+        logs = self.load_logs()
+        now = datetime.now()
+    
+        cleaned_logs = []
+    
+        for entry in logs:
+            # Only check reservation entries
+            if entry.get("log_type") == "Reservation":
+                end_time_str = entry.get("end_time")
+    
+                try:
+                    end_time = datetime.strptime(end_time_str, "%Y-%m-%d %H:%M:%S")
+                except ValueError:
+                    # If date is malformed, keep the entry instead of crashing
+                    cleaned_logs.append(entry)
+                    continue
+    
+                # Skip (delete) expired reservations
+                if end_time <= now:
+                    continue
+    
+            # Keep everything else (non-expired reservations, cancellations, etc)
+            cleaned_logs.append(entry)
+    
+        # Save updated logs
+        self.save_logs(cleaned_logs)
+        print("[LOG UPDATED] Expired reservations removed from logs.json.")
+        
