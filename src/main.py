@@ -1,36 +1,43 @@
 # Import Libraries
 import datetime
-
+import sys  # Added for clean exit
 
 # Import Classes
+# Ensure these files exist in your classes/ folder
+from classes.Asset import inventory_menu, parse_asset_JSON
+from classes.Log import Log
+from classes.Reservation import Reservation
 from classes.User import User
 from classes.Alert import Alert
-from classes.Asset import Asset
-from classes.Reservation import Reservation
-from classes.Log import Log
+
+# Initialize the Alert class
+alerter = Alert()
 
 # -----[ Helper Functions] -----
-# Login
-def login(failed_attempts, lockout):
 
+
+def login(failed_attempts, lockout):
+    """
+    Handles User Authentication with Lockout Logic (FR-01, FR-09)
+    """
     while True:
         print("\n----- [SYSTEM LOGIN] -----")
         print("Type 'back' to Return to Main Menu")
 
         username = input("Enter Username: ").strip()
 
-        if username.lower() == 'back':
+        if username.lower() == "back":
             return None
 
         # ----- FR-09: Check Lockout Status -----
         if username in lockout:
+            password = input("Enter Password: ").strip()
             now = datetime.datetime.now()
             if now < lockout[username]:
                 remaining = int((lockout[username] - now).total_seconds() // 60) + 1
-                print(f"\n\033[31m[ACCESS DENIED] Account Locked. Try Again in {remaining} Minutes.\033[0m")
+                alerter.send_account_lockout(remaining, username)
                 continue
             else:
-                # Lockout Expired
                 del lockout[username]
                 failed_attempts[username] = 0
 
@@ -40,132 +47,97 @@ def login(failed_attempts, lockout):
         authenticated_user = User.login_user(username, password)
 
         if authenticated_user:
-            # SUCCESS
-            print(f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m")
-
-            # Reset Counters on Success
+            alerter.alert_success(authenticated_user.get_username())
             failed_attempts[username] = 0
             return authenticated_user
         else:
-            # FAILURE
             current_fails = failed_attempts.get(username, 0) + 1
             failed_attempts[username] = current_fails
-
-            print(f"\n\033[31m[ERROR] Invalid Username or Password.\033[0m")
+            alerter.alert_failed_login_attempt(username)
             print(f"Attempt {current_fails} of 5.")
 
-            # ----- FR-09: Apply Lockout -----
             if current_fails >= 5:
-                print("\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m")
-                lockout[username] = datetime.datetime.now() + datetime.timedelta(minutes=1)
-                print(f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m")
-
+                alerter.send_account_lockout(10)
+                lockout[username] = datetime.datetime.now() + datetime.timedelta(
+                    minutes=10
+                )
+                alerter.notify_asset_manager_of_lockout(username)
                 failed_attempts[username] = 0
 
-# ----- [Main] -----
+
+# ----- [Main Application Loop] -----
 def main():
     failed_attempts = {}
     lockout = {}
 
     print(f"Current Date: {datetime.datetime.now().strftime('%c')}")
-    print("Welcome to the Lab Asset Management System by SEG")
+    print("Welcome to the Lab Asset Management System by SEG (Intermediate Version)")
 
     while True:
-        print("\n" + ("-" * 50))
-        print("                    MAIN MENU                    ")
-        print("-" * 50)
-        print("1. Log In")
-        print("2.Access Assets Menu")
-        print("3. Access Reservations Menu")
-        print("4.Display Logs")
-        print("5. Exit Application")
-        print("-" * 50)
+        print("\n=== Main Menu ===")
+        print("1. Login")
+        print("2. Exit")
 
         choice = input("Select an Option (1-2): ").strip()
 
-        if choice == '1':
+        if choice == "1":
             current_user = login(failed_attempts, lockout)
 
             if current_user:
                 role = current_user.get_role()
                 print(f"Identified as: [{role}]")
-                # --- Role Routing ---
-                if role == "Research Student":
-                    print("Welcome to the Student Menu")
-                    choice=-1
-                    while choice !=3:
-                        print("1.Access Assets Menu")
-                        print("2. Access Reservations Menu")
-                        print("3.Exit Application")
-                        choice=input("Choose an Option: ")
-                        if choice=="1":
-                            assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
-                        elif choice=="2":
-                            assets=Asset.parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
-                            Reservation.reservation_menu(current_user,assets,reservations)
-                        elif choice=="3":
-                            print("Exiting Application. Goodbye!")
-                            return
-                        else:
-                            print("Invalid Option!")
-                elif role == "Lab Asset Manager":
-                    print("Welcome to the Lab Asset Manager Menu")
-                    while choice !=4:
-                        print("1.Access Assets Menu")
-                        print("2. Access Reservations Menu")
-                        print("3.Access Reservations Menu")
-                        print("4.Exit Application")
-                        choice=input("Choose an Option: ")
-                        if choice=="1":
-                            assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
-                        elif choice=="2":
-                            assets=Asset.parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
-                            Reservation.reservation_menu(current_user,assets,reservations)
-                        elif choice=="3": 
-                            Log.print_logs()
-                        elif choice=="4":
-                            print("Exiting Application. Goodbye!")
-                            return
-                        else:
-                            print("Invalid Option!")
-                    
-                elif role == "Faculty Researcher":
-                    print("Welcome to the Faculty Researcher")
-                    choice=-1
-                    while choice !=3:
-                        print("1.Access Assets Menu")
-                        print("2. Access Reservations Menu")
-                        print("3.Exit Application")
-                        choice=input("Choose an Option: ")
-                        if choice=="1":
-                            assets=Asset.parse_asset_JSON()
-                            Asset.print_inventory(assets,current_user.get_role())
-                        elif choice=="2":
-                            assets=Asset.parse_asset_JSON()
-                            reservations=Reservation.load_reservations_from_logs()
-                            Reservation.reservation_menu(current_user,assets,reservations)
-                        elif choice=="3":
-                            print("Exiting Application. Goodbye!")
-                            return
-                        else:
-                            print("Invalid Option!")
-                    
-                else:
-                    print(">> Unknown Role. Contact Administrator.")
 
-                print("\nLogging Out...")
-        elif choice == '2':
-            print("Exiting Application. Goodbye!")
-            break
+                user_choice = -1
+                while user_choice != "4":
+                    print(f"\n--- {role} Menu ---")
+                    print("1. Access Assets Inventory")
+                    print("2. Access Reservations")
 
-        
+                    # --- PERMISSION CHECK 1: Only show this option to Managers ---
+                    if role == "Lab Asset Manager":
+                        print("3. Access Logs")
+
+                    print("4. Logout")
+
+                    user_choice = input("Choose an Option: ").strip()
+
+                    # --- Option 1: Inventory ---
+                    if user_choice == "1":
+                        assets = parse_asset_JSON()
+                        inventory_menu(assets, role)
+
+                    # --- Option 2: Reservations ---
+                    elif user_choice == "2":
+                        assets = parse_asset_JSON()
+                        reservations = Reservation.load_reservations_from_logs(assets)
+                        Reservation.reservation_menu(current_user, assets, reservations)
+
+                    # --- Option 3: Logs (RESTRICTED) ---
+                    elif user_choice == "3":
+                        # --- PERMISSION CHECK 2: Block access if not Manager ---
+                        if role == "Lab Asset Manager":
+                            logger = Log()
+                            logger.print_logs()
+                        else:
+                            print(
+                                "\033[31m[PERMISSION DENIED] Only Lab Asset Managers can view system logs.\033[0m"
+                            )
+
+                    # --- Option 4: Logout ---
+                    elif user_choice == "4":
+                        print("Logging Out...")
+                        break
+
+                    else:
+                        print("Invalid Option!")
+
+        elif choice == "2":
+            print("Exiting System. Goodbye!")
+            sys.exit()
 
         else:
-            print("\033[31mInvalid Selection. Please Enter 1 or 2.\033[0m")
+            print("Invalid selection. Please try again.")
+
 
 if __name__ == "__main__":
     main()

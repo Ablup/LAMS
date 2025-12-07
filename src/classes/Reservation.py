@@ -1,11 +1,15 @@
 # Author: Samuel Dressel
+# Editor: Ethan Short
 # Purpose: Handles creation, cancellation, and management of reservations,
 #          fully integrated with logging system and asset updates.
 
-from datetime import datetime
 import sys
-import main  # Assuming your Asset and User classes are in main.py
-from Log import Log  # Import the updated Log class
+from datetime import datetime
+
+from classes.Asset import Asset, list_assets
+from classes.Log import Log
+from classes.User import User
+
 
 class Reservation:
     # Class variables
@@ -55,9 +59,17 @@ class Reservation:
         print(f"Reservation Owner: {self.reservation_maker}")
         print(f"Reservation Start: {self.time_start}")
         print(f"Reservation End: {self.time_end}")
+
         if self.booked_assets:
             print("Booked Assets:")
-            main.Asset.list_assets(self.booked_assets)
+            for a in self.booked_assets:
+                name = a.get_asset_name()
+                # Check if this asset has a specific quantity recorded
+                if name in self.consumable_quantities:
+                    qty = self.consumable_quantities[name]
+                    print(f" - {name} (Qty: {qty})")
+                else:
+                    print(f" - {name}")
         else:
             print("No assets booked.")
 
@@ -72,25 +84,31 @@ class Reservation:
         booked_assets = []
         consumable_quantities = {}
 
-        main.Asset.list_assets_for_reservation(assets)
+        list_assets(assets)
 
         while True:
-            main.Asset.remove_unreservable_assets(temp_assets)
-            user_asset_choice = input("Enter Name of Asset to be Booked (or press Enter to finish): ").strip()
+            Asset.remove_unreservable_assets(temp_assets)
+            user_asset_choice = input(
+                "Enter Name of Asset to be Booked (or press Enter to finish): "
+            ).strip()
             if user_asset_choice == "":
                 break
 
-            if not main.Asset.does_asset_exist(temp_assets, user_asset_choice):
+            if not Asset.does_asset_exist(temp_assets, user_asset_choice):
                 print("Asset doesn't exist or already booked.")
                 continue
 
-            asset = main.Asset.get_booked_asset(assets, user_asset_choice)
+            asset = Asset.get_booked_asset(assets, user_asset_choice)
 
             if asset.get_type() == "Consumable":
                 while True:
                     try:
-                        quantity = int(input(f"Enter quantity for {user_asset_choice} (1-{asset.get_quantity()}): "))
-                        if 1 <= quantity <= asset.get_quantity():
+                        quantity = int(
+                            input(
+                                f"Enter quantity for {user_asset_choice} (1-{asset.get_quantity()}): "
+                            )
+                        )
+                        if 1 <= int(quantity) <= int(asset.get_quantity()):
                             break
                         else:
                             print("Invalid quantity.")
@@ -99,7 +117,7 @@ class Reservation:
                 consumable_quantities[asset.get_asset_name()] = quantity
 
             booked_assets.append(asset)
-            main.Asset.remove_already_booked(temp_assets, user_asset_choice)
+            Asset.remove_already_booked(temp_assets, user_asset_choice)
 
         if not booked_assets:
             print("No assets selected. Reservation cancelled.")
@@ -122,14 +140,14 @@ class Reservation:
             end_str = input("Enter reservation end (YYYY-MM-DD HH:MM:SS): ")
             try:
                 end_dt = datetime.strptime(end_str, "%Y-%m-%d %H:%M:%S")
-                if end_dt < start_dt:
+                if end_dt <= start_dt:
                     print("End time must be after start time.")
                     continue
                 break
             except ValueError:
                 print("Invalid format.")
 
-        if not main.Asset.asset_reservation_date_checker(booked_assets, start_dt):
+        if not Asset.asset_reservation_date_checker(booked_assets, start_dt):
             print("One or more assets already booked at that time.")
             return
 
@@ -140,7 +158,9 @@ class Reservation:
         reservations.append(new_reservation)
 
         # Update asset status and quantities
-        main.Asset.change_status_and_end_datetimes(booked_assets, end_dt, list(consumable_quantities.values()))
+        Asset.change_status_and_end_datetimes(
+            assets, booked_assets, end_dt, consumable_quantities
+        )
 
         print("Reservation successful!")
         new_reservation.print_reservation()
@@ -159,7 +179,9 @@ class Reservation:
         # Lab Asset Manager can cancel any reservation
         if user_role == "Lab Asset Manager":
             for idx, res in enumerate(reservations):
-                print(f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}")
+                print(
+                    f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}"
+                )
 
             try:
                 choice = int(input("Enter reservation number to cancel: "))
@@ -169,7 +191,9 @@ class Reservation:
                 # Restore assets
                 for asset in res_to_cancel.booked_assets:
                     if asset.get_type() == "Consumable":
-                        quantity = res_to_cancel.consumable_quantities.get(asset.get_asset_name(), 0)
+                        quantity = res_to_cancel.consumable_quantities.get(
+                            asset.get_asset_name(), 0
+                        )
                         asset.restore_quantity(quantity)
                     else:
                         asset.remove_reservation_end(res_to_cancel.get_time_end())
@@ -183,7 +207,8 @@ class Reservation:
 
         # Normal users can only cancel their own reservations
         user_reservations = [
-            (idx, r) for idx, r in enumerate(reservations)
+            (idx, r)
+            for idx, r in enumerate(reservations)
             if r.get_reservation_maker() == user.get_username()
         ]
 
@@ -205,7 +230,9 @@ class Reservation:
             # Restore assets
             for asset in res_to_cancel.booked_assets:
                 if asset.get_type() == "Consumable":
-                    quantity = res_to_cancel.consumable_quantities.get(asset.get_asset_name(), 0)
+                    quantity = res_to_cancel.consumable_quantities.get(
+                        asset.get_asset_name(), 0
+                    )
                     asset.restore_quantity(quantity)
                 else:
                     asset.remove_reservation_end(res_to_cancel.get_time_end())
@@ -248,6 +275,27 @@ class Reservation:
             reservation_number += 1
 
     # --------------------------
+    # Remove Expired
+    # --------------------------
+    @staticmethod
+    def remove_expired_reservations(assets, reservations):
+        """Checks for reservations that have ended and removes them from the active list."""
+        now = datetime.now()
+        # Iterate backwards to safely remove items from list while iterating
+        for i in range(len(reservations) - 1, -1, -1):
+            res = reservations[i]
+            # If the end time has passed
+            if res.get_time_end() < now:
+                # We need to tell the assets involved that this time block is free
+                for asset in res.booked_assets:
+                    if asset.get_type() != "Consumable":
+                        time_str = res.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
+                        asset.remove_reservation_end(time_str)
+
+                # Remove from the local runtime list
+                reservations.pop(i)
+
+    # --------------------------
     # Reservation menu
     # --------------------------
     @staticmethod
@@ -257,9 +305,8 @@ class Reservation:
         print("2. Cancel a reservation")
         print("3. See all your current reservations")
         print("4. See all current reservations (Admin only)")
-        print("5. Set reminders")
-        print("6. Return to main menu")
-        print("7. Exit the application")
+        print("5. Return to main menu")
+        print("6. Exit the application")
 
         user_choice = input("Please enter your choice: ").strip()
         try:
@@ -270,8 +317,12 @@ class Reservation:
     @staticmethod
     def reservation_menu(current_user, assets, reservations):
         print("Welcome to the Reservation Menu!")
+
+        # Clean up expired reservations here
+        Reservation.remove_expired_reservations(assets, reservations)
+
         user_choice = 0
-        while user_choice != 7:
+        while user_choice != 6:
             user_choice = Reservation.print_reservation_menu()
             if user_choice == 1:
                 Reservation.make_reservation(current_user, assets, reservations)
@@ -282,20 +333,18 @@ class Reservation:
             elif user_choice == 4:
                 Reservation.list_all_reservations(current_user, reservations)
             elif user_choice == 5:
-                print("Reminder feature not implemented yet.")
-            elif user_choice == 6:
                 print("Returning to main menu...")
                 return
-            elif user_choice == 7:
+            elif user_choice == 6:
                 sys.exit("Exiting Application. Goodbye!")
             else:
                 print("Invalid choice. Try again.")
 
     @staticmethod
-    def load_reservations_from_logs():
+    def load_reservations_from_logs(all_assets):
         """
-        Parse the usage_logs.json and return a list of active Reservation objects
-        (ignores cancelled reservations).
+        Parse the usage_logs.json and return a list of active Reservation objects.
+        Now correctly handles cases where items are only listed in 'consumables'.
         """
         log = Log()
         logs = log.load_logs()
@@ -306,25 +355,44 @@ class Reservation:
             if entry.get("log_type") == "Reservation":
                 # Check if this reservation was later cancelled
                 cancelled = any(
-                    cancel.get("log_type") == "Cancellation" and
-                    cancel.get("canceled_reservation_owner") == entry.get("reservation_owner") and
-                    cancel.get("start_time") == entry.get("start_time") and
-                    cancel.get("end_time") == entry.get("end_time")
+                    cancel.get("log_type") == "Cancellation"
+                    and cancel.get("canceled_reservation_owner")
+                    == entry.get("reservation_owner")
+                    and cancel.get("start_time") == entry.get("start_time")
+                    and cancel.get("end_time") == entry.get("end_time")
                     for cancel in logs
                 )
                 if cancelled:
                     continue  # Skip cancelled reservations
 
                 # Parse start/end datetime
-                start_dt = datetime.strptime(entry.get("start_time"), "%Y-%m-%d %H:%M:%S")
+                start_dt = datetime.strptime(
+                    entry.get("start_time"), "%Y-%m-%d %H:%M:%S"
+                )
                 end_dt = datetime.strptime(entry.get("end_time"), "%Y-%m-%d %H:%M:%S")
 
                 # Create a new Reservation object
                 res = Reservation(entry.get("reservation_owner"), start_dt, end_dt)
 
-                # Store booked assets and consumables
-                res.booked_assets = entry.get("assets", [])
+                # Store consumable quantities
                 res.consumable_quantities = entry.get("consumables", {})
+
+                # --- FIX: Combine assets list AND consumable keys ---
+                asset_names = entry.get("assets", [])
+                consumable_names = list(res.consumable_quantities.keys())
+
+                # Use a set to avoid duplicates if an item appears in both
+                all_names_to_lookup = list(set(asset_names + consumable_names))
+
+                real_asset_objects = []
+
+                for name in all_names_to_lookup:
+                    # Use the Asset class to find the real object by name
+                    found_asset = Asset.get_booked_asset(all_assets, name)
+                    if found_asset:
+                        real_asset_objects.append(found_asset)
+
+                res.booked_assets = real_asset_objects
 
                 reservations.append(res)
 

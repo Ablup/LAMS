@@ -1,0 +1,11 @@
+# Mac System files
+.DS_Store
+**/.DS_Store
+
+# Python Cache (compiled files)
+__pycache__/
+*.pyc
+
+# User specific settings
+.vscode/
+.idea/
