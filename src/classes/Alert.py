@@ -29,6 +29,32 @@ class Alert:
             json.dump(alerts, file, indent=4)
 
     @staticmethod
+    def check_alerts():
+        """Prints out all past alerts"""
+        try:
+            with open("alerts.json") as file:
+                data = json.load(file)
+
+            if not data:
+                print("----------------------------------------")
+                print("No Alerts")
+                print("----------------------------------------")
+                return
+
+            for i, alert in enumerate(data, start=1):
+                print("\n----------------------------------------")
+                print(f"Alert ID: {i}")
+                print(f"Timestamp: {alert.get("timestamp")}")
+                print(f"User: {alert.get("user")}")
+                print(f"Message: {alert.get("message")}")
+                print("----------------------------------------")
+
+        except (FileNotFoundError, json.JSONDecodeError):
+                print("\n----------------------------------------")
+                print("No Alerts")
+                print("----------------------------------------")
+
+    @staticmethod
     def permission_denied_alert(user):
         """Sends an alert if a user is trying to acces something they aren't allowed"""
         print("\033[33m\n=== ALERT ===\nPermission Denied\n=============\033[0m")
