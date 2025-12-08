@@ -68,6 +68,28 @@ class Log:
         self.save_logs(logs)
         print("\n[LOG RECORDED] Reservation saved to usage_logs.json")
 
+    # RECORD USER LOCKOUT LOG
+    def record_lockout_log(self, user):
+        logs = self.load_logs()
+        new_log_id = len(logs) + 1
+
+        lockout_entry = {
+            "log_id": new_log_id,
+            "log_type": "Lockout",
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "user_id": user.get_username(),
+            "reservation_owner": None,
+            "start_time": None,
+            "end_time": None,
+            "assets": None,
+            "status": None,
+            "consumables": None, 
+        }
+
+        logs.append(lockout_entry)
+        self.save_logs(logs)
+        print("\n[LOG RECORDED] User lockout saved to usage_logs.json")
+
     # RECORD CANCELLATION + REMOVE RESERVATION + ASK FOR REASON
     # --------------------------
     def record_cancellation_log(self, user, reservation):
@@ -137,6 +159,7 @@ class Log:
             print("Status:", entry["status"])
             print("Consumables:", entry["consumables"])
             print("-" * 40)
+
     def remove_expired_reservations(self):
         logs = self.load_logs()
         now = datetime.now()
