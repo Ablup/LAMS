@@ -90,7 +90,7 @@ def main():
                 print(f"Identified as: [{role}]")
 
                 user_choice = -1
-                while user_choice != "4":
+                while user_choice != "5":
                     print(f"\n--- {role} Menu ---")
                     print("1. Access Assets Inventory")
                     print("2. Access Reservations")
@@ -98,8 +98,9 @@ def main():
                     # --- PERMISSION CHECK 1: Only show this option to Managers ---
                     if role == "Lab Asset Manager":
                         print("3. Access Logs")
+                        print("4. Access Past Alerts")
 
-                    print("4. Logout")
+                    print("5. Logout")
 
                     user_choice = input("Choose an Option: ").strip()
 
@@ -120,13 +121,15 @@ def main():
                         if role == "Lab Asset Manager":
                             logger = Log()
                             logger.print_logs()
-                        else:
-                            print(
-                                "\033[31m[PERMISSION DENIED] Only Lab Asset Managers can view system logs.\033[0m"
-                            )
 
-                    # --- Option 4: Logout ---
+                    # --- Option 4: Notifications ---
                     elif user_choice == "4":
+                        if role == "Lab Asset Manager":
+                            alerter.check_alerts()
+
+
+                    # --- Option 5: Logout ---
+                    elif user_choice == "5":
                         print("Logging Out...")
                         break
 

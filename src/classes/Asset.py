@@ -8,7 +8,7 @@
 import json
 from pathlib import Path
 
-from classes.Alert import Alert
+from .Alert import Alert
 
 # Initialize Alert System
 alerter = Alert()
