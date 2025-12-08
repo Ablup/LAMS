@@ -6,7 +6,7 @@
 import sys
 from datetime import datetime
 
-from classes.Asset import Asset, list_assets
+from classes.Asset import Asset, list_assets,save_asset_to_JSON
 from classes.Log import Log
 from classes.User import User
 
@@ -291,6 +291,7 @@ class Reservation:
                     if asset.get_type() != "Consumable":
                         time_str = res.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
                         asset.remove_reservation_end(time_str)
+                        save_asset_to_JSON(assets)
 
                 # Remove from the local runtime list
                 reservations.pop(i)

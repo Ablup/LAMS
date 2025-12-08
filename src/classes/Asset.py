@@ -8,7 +8,7 @@
 import json
 import csv
 from pathlib import Path
-
+from datetime import datetime
 from .Alert import Alert
 
 # Initialize Alert System
@@ -18,7 +18,6 @@ alerter = Alert()
 DATA_FILE = Path(__file__).parent.parent / "data" / "assets.json"
 CSV_FILE = Path(__file__).parent.parent / "data" / "asset_export.csv"
 # ---- [Persistence Layer] ----
-
 
 def save_asset_to_JSON(assets):
     """Saves the list of Asset objects back to the JSON file."""
@@ -145,6 +144,22 @@ class Asset:
     def subtract_quantity(self, amount):
         self.asset_quantity -= amount
 
+    def check_expiry(self)->bool:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        changed = False
+
+        for date_str in self.reservation_end_datetimes[:]:
+            if date_str < now:
+                self.reservation_end_datetimes.remove(date_str)
+                changed = True
+
+        if not self.reservation_end_datetimes and self.asset_type != "Consumable":
+            if self.asset_status != "Available" and self.asset_type != "Out of Service":
+                self.update_status("Available")
+                changed = True
+
+        return changed      
+
     def restore_quantity(self, quantity):
         if self.asset_type == "Consumable":
             self.asset_quantity += quantity
@@ -218,6 +233,16 @@ class Asset:
 
 # ---- [Management Functions] ----
 
+
+def clean_inventory(assets):
+
+    updated = False
+    for a in assets:
+        if a.check_expiry():
+            updated = True
+
+    if updated:
+        save_asset_to_JSON(assets)
 
 def check_for_input(input):
 
@@ -586,7 +611,12 @@ def update_asset_status(assets, role):
 
 
 def inventory_menu(assets, role):
+     
+    
     while True:
+        #changes expired assets status to available. 
+        clean_inventory(assets)
+        
         print("\n=== Inventory Management ===")
         print("1. Add Asset")
         print("2. List Assets")
@@ -598,7 +628,7 @@ def inventory_menu(assets, role):
         print("8. Back to Main Menu")
 
         choice = input("Select: ").strip()
-
+        clean_inventory(assets)
         if choice == "1":
             add_asset(assets, role)
         elif choice == "2":
