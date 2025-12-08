@@ -57,7 +57,7 @@ def login(failed_attempts, lockout):
             print(f"Attempt {current_fails} of 5.")
 
             if current_fails >= 5:
-                alerter.send_account_lockout(10)
+                alerter.send_account_lockout(10, username)
                 lockout[username] = datetime.datetime.now() + datetime.timedelta(
                     minutes=10
                 )

@@ -105,4 +105,4 @@ class Alert:
             Alert.save_alerts(f"Status Updated. System status changed to: {status}. Reason: {reason} Expected return: {expected_return}", "ALL")
         else:
             print("\033[33m=============\033[0m")
-
+            Alert.save_alerts(f"Status Updated. System status changed to: {status}")
