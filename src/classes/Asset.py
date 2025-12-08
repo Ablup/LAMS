@@ -161,24 +161,21 @@ class Asset:
     @staticmethod            
     def asset_reservation_date_checker(booked_assets,start_datetime):
         for a in booked_assets:
-            list_of_end_datetimes=a.get_end_datetimes() 
-            for t in list_of_end_datetimes:
-                if t>start_datetime:
-                    return False 
+            if a.get_status()=="Out of Service" or a.get_status=="Reserved":
+                return False
         return True 
     @staticmethod    
     def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities_list):
-        consumable_idx=0
+        quantity_idx=0
         for a in booked_assets:
             for b in assets:
                 if b.get_asset_name()==a.get_asset_name():
-                    if b.get_type()!="Consumable":
-                        b.update_status("Reserved")
                         b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
-                    elif a.get_type()=="Consumable":
-                        b.restore_quantity(-quantities_list[consumable_idx])
-                        consumable_idx+=1
+                        b.restore_quantity(-quantities_list[quantity_idx])
+                        quanity_idx+=1
                         b.is_low_stock()
+                        if b.get_quanity()=="0":
+                            b.update_status("Reserved")
         save_asset_to_JSON(assets)
     @staticmethod
     # Remove a reservation end datetime when reservation is canceled
@@ -192,8 +189,9 @@ class Asset:
     
         # Restore consumable quantity when a reservation is canceled
     def restore_quantity(self, quantity):
-            if self.asset_type == "Consumable":
                 self.asset_quantity += quantity
+                if self.get_status()=="Reserved" and self.get_quantity()>0:
+                    self.update_status("Available")
                 if self.asset_quantity > self.asset_threshold:
                     # Optionally reset alerts or status
                     pass
