@@ -62,6 +62,8 @@ def login(failed_attempts, lockout):
                     minutes=10
                 )
                 alerter.notify_asset_manager_of_lockout(username)
+                logger = Log()
+                logger.record_lockout_log(User(username, "", ""))
                 failed_attempts[username] = 0
 
 
