@@ -89,12 +89,9 @@ class Reservation:
         while True:
             Asset.remove_unreservable_assets(temp_assets)
             user_asset_choice = input("Enter Name of Asset to be Booked (or press Enter to finish): ").strip()
-            if user_asset_choice == "":
-                print("Invalid Input!")
-                continue
 
             if not Asset.does_asset_exist(temp_assets, user_asset_choice):
-                print("Asset doesn't exist or already booked.")
+                print("Asset doesn't exist or already booked or Out Of Service.")
                 continue
 
             asset = Asset.get_booked_asset(assets, user_asset_choice)
@@ -196,12 +193,10 @@ class Reservation:
                 for b in assets:
                     for asset in res_to_cancel.booked_assets:
                         if asset.get_name()==b.get_name():
-                            if b.get_type() == "Consumable":
                                 quantity = res_to_cancel.consumable_quantities.get(
                                     b.get_asset_name(), 0
                                 )
                                 b.restore_quantity(quantity)
-                            else:
                                 b.remove_reservation_end(res_to_cancel.get_time_end())
 
                 # Log cancellation
@@ -237,14 +232,12 @@ class Reservation:
             for b in assets:
                     for asset in res_to_cancel.booked_assets:
                         if asset.get_name()==b.get_name():
-                            if b.get_type() == "Consumable":
+                             if asset.get_name()==b.get_name():
                                 quantity = res_to_cancel.consumable_quantities.get(
                                     b.get_asset_name(), 0
                                 )
                                 b.restore_quantity(quantity)
-                            else:
                                 b.remove_reservation_end(res_to_cancel.get_time_end())
-
             # Log cancellation
             log.record_cancellation_log(user, res_to_cancel)
 
