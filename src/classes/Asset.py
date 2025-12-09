@@ -542,13 +542,13 @@ def search_assets(assets):
     elif mode == 2:
         cat = input("Enter Category (Software/Equipment): ").lower()
         for a in assets:
-            if cat in a.get_type().lower():
+            if cat == a.get_type().lower():
                 print(f"[{a.get_asset_id()}] {a.get_asset_name()} - {a.get_status()}")
                 found_any = True
     elif mode == 3:
         stat = input("Enter Status (Available/Reserved): ").lower()
         for a in assets:
-            if stat in a.get_status().lower():
+            if stat == a.get_status().lower():
                 print(f"[{a.get_asset_id()}] {a.get_asset_name()} - {a.get_status()}")
                 found_any = True
 
