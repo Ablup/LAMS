@@ -6,8 +6,9 @@
 #   E4-UR-01, E4-UR-02, E4-UR-03
 
 import json
+import csv
 from pathlib import Path
-
+from datetime import datetime
 from .Alert import Alert
 
 # Initialize Alert System
@@ -15,9 +16,8 @@ alerter = Alert()
 
 # Define Path relative to this file
 DATA_FILE = Path(__file__).parent.parent / "data" / "assets.json"
-
+CSV_FILE = Path(__file__).parent.parent / "data" / "asset_export.csv"
 # ---- [Persistence Layer] ----
-
 
 def save_asset_to_JSON(assets):
     """Saves the list of Asset objects back to the JSON file."""
@@ -43,11 +43,11 @@ def parse_asset_JSON():
                 item["asset_status"],
                 item["asset_type"],
                 item["asset_location"],
+                item["asset_threshold"],
                 item["asset_quantity"],
                 item["asset_description"],
             )
             # Restore optional fields safely
-            new_asset.asset_threshold = item.get("asset_threshold", 0)
             new_asset.maintenance_reason = item.get("maintenance_reason", "")
             new_asset.return_date = item.get("return_date", "")
 
@@ -79,6 +79,7 @@ class Asset:
         asset_status,
         asset_type,
         asset_location,
+        asset_threshold,
         asset_quantity,
         asset_description,
     ):
@@ -89,7 +90,7 @@ class Asset:
         self.asset_location = asset_location
         self.asset_quantity = int(asset_quantity)
         self.asset_description = asset_description
-        self.asset_threshold = 0
+        self.asset_threshold = int(asset_threshold)
         self.reservation_end_datetimes = []
         self.maintenance_reason = ""
         self.return_date = ""
@@ -112,6 +113,9 @@ class Asset:
 
     def get_quantity(self) -> int:
         return self.asset_quantity
+    
+    def get_quantity_string(self) -> str:
+        return str(self.asset_quantity)
 
     def get_threshold(self) -> str:
         return str(self.asset_threshold)
@@ -129,14 +133,32 @@ class Asset:
     def change_threshold(self, threshold):
         self.asset_threshold = int(threshold)
 
-    def update_status(self, new_status):
+    def update_status(self, new_status,reason="", return_date=""):
         self.asset_status = new_status
+        self.maintenance_reason = reason
+        self.return_date = return_date
 
     def set_reservation_end(self, reservation_end_date):
         self.reservation_end_datetimes.append(reservation_end_date)
 
     def subtract_quantity(self, amount):
         self.asset_quantity -= amount
+
+    def check_expiry(self)->bool:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        changed = False
+
+        for date_str in self.reservation_end_datetimes[:]:
+            if date_str < now:
+                self.reservation_end_datetimes.remove(date_str)
+                changed = True
+
+        if not self.reservation_end_datetimes and self.asset_type != "Consumable":
+            if self.asset_status != "Available" and self.asset_type != "Out of Service":
+                self.update_status("Available")
+                changed = True
+
+        return changed      
 
     def restore_quantity(self, quantity):
         if self.asset_type == "Consumable":
@@ -212,22 +234,135 @@ class Asset:
 # ---- [Management Functions] ----
 
 
+def clean_inventory(assets):
+
+    updated = False
+    for a in assets:
+        if a.check_expiry():
+            updated = True
+
+    if updated:
+        save_asset_to_JSON(assets)
+
+def check_for_input(input):
+
+    if(input == ""):
+        print(f"\n[ERROR] Please enter a input ")
+        return 0
+    else:
+        return 1
+
+
 def add_asset(assets, role):
     if role != "Lab Asset Manager":
         alerter.permission_denied_alert(role)
         return
 
     print("\n--- Add New Asset ---")
-    new_id = input("Enter Asset ID: ").strip()
-    name = input("Enter Asset Name: ").strip()
-    status = "Available"  # Default
-    location = input("Enter Asset Location: ")
-    quantity_num = input("Enter quantity: ")
-    asset_type = input("Enter Asset Type (Consumable/Equipment/Software): ")
-    description = input("Enter Asset Description: ")
+    while True:
+        while True:
+            id = input("Enter Asset ID: ").strip()
+
+            if(check_for_input(id)):
+                break
+            
+
+        id_exists = False
+        for a in assets:
+            if a.get_asset_id() == id:
+                id_exists = True
+                break
+        if id_exists:
+            print(f"\n[ERROR] Asset ID '{id}' already exists. Please enter a unique ID.\n")
+           
+        else:
+           
+            break
+    while True:
+        name=input("Enter Asset Name: ")
+        if(check_for_input(name)):
+            break
+
+    valid_statuses = ["Available", "Reserved", "Out of Service"]
+    while True:
+        print(f"Options: {', '.join(valid_statuses)}")
+        while True:
+            status_input = input("Enter Status: ").strip()
+            if(check_for_input(status_input)):
+                break
+        
+        if status_input.lower() == "available":
+            status = "Available"
+            break
+        elif status_input.lower() == "reserved":
+            status = "Reserved"
+            break
+        elif status_input.lower() == "out of service":
+            status = "Out of Service"
+            break
+        elif status_input in valid_statuses:
+            status = status_input
+            break
+        else:
+            print("Error: Invalid status.")
+    while True:              
+        location=input("Enter Asset Location: ")
+        if(check_for_input(location)):
+            break
+
+    while True:
+        q_input = input("Enter Threshold: ").strip()
+        try:
+            threshold_num = int(q_input)
+            if threshold_num < 0:
+                print("Error: threshold cannot be negative.")
+            else:
+                break
+        except ValueError:
+            print("[Error] Invalid input. Please enter a Integer")        
+
+
+    while True:
+        q_input = input("Enter Quantity: ").strip()
+        try:
+            quantity_num = int(q_input)
+            if quantity_num < 0:
+                print("Error: Quantity cannot be negative.")
+            else:
+                break
+        except ValueError:
+            print("[Error] Invalid input. Please enter a Integer")
+
+    valid_types = ["Equipment", "Software", "Consumable", "Non-consumable"]
+    
+    while True:
+        print(f"Asset Types: {', '.join(valid_types)}")
+        type_input = input("Enter Asset Type: ").strip()
+        
+        status_input = type_input.lower()
+        
+        if status_input == "consumable":
+            asset_type = "Consumable" 
+            break
+        elif status_input == "non-consumable" or status_input == "non consumable":
+            asset_type = "Non-consumable"
+            break
+        elif status_input == "software":
+            asset_type = "Software"
+            break
+        elif status_input == "equipment":
+            asset_type = "Equipment"
+            break
+        else:
+            print("[ERROR] Invalid type. Please type exactly one of the options above.\n")
+
+    while True:
+        description = input("Enter Asset Description: ")
+        if(check_for_input(description)):
+         break
 
     newAsset = Asset(
-        new_id, name, status, asset_type, location, quantity_num, description
+        id, name, status, asset_type, location, threshold_num, quantity_num, description
     )
     assets.append(newAsset)
     save_asset_to_JSON(assets)
@@ -286,17 +421,43 @@ def edit_asset(assets, role):
     if new_name:
         target_asset.asset_name = new_name
 
-    new_type = input(f"Type [{target_asset.asset_type}]: ").strip()
-    if new_type:
-        target_asset.asset_type = new_type
+    valid_types = ["Equipment", "Software", "Consumable", "Non-consumable"]
+    while True:
+        prompt = f"Type [{target_asset.asset_type}] ({', '.join(valid_types)}): "
+        type_input = input(prompt).strip()
+        if not type_input: break # Keep old value
+
+        t_lower = type_input.lower()
+        if t_lower == "consumable":
+            target_asset.asset_type = "Consumable"
+            break
+        elif t_lower == "non-consumable" or t_lower == "non consumable":
+            target_asset.asset_type = "Non-consumable"
+            break
+        elif t_lower == "software":
+            target_asset.asset_type = "Software"
+            break
+        elif t_lower == "equipment":
+            target_asset.asset_type = "Equipment"
+            break
+        else:
+            print("❌[ERROR] Invalid type.")
 
     new_loc = input(f"Location [{target_asset.asset_location}]: ").strip()
     if new_loc:
         target_asset.asset_location = new_loc
 
-    new_qty = input(f"Quantity [{target_asset.asset_quantity}]: ").strip()
-    if new_qty:
-        target_asset.asset_quantity = int(new_qty)
+    while True:
+        new_qty = input(f"Quantity [{target_asset.asset_quantity}]: ").strip()
+        if not new_qty: break # Keep old value
+        try:
+            val = int(new_qty)
+            if val < 0: print("Cannot be negative.")
+            else:
+                target_asset.asset_quantity = val
+                break
+        except ValueError:
+            print("❌[Error]Invalid number.")
 
     new_desc = input(f"Description [{target_asset.asset_description}]: ").strip()
     if new_desc:
@@ -306,11 +467,35 @@ def edit_asset(assets, role):
     save_asset_to_JSON(assets)
 
 
+def csv_export(assets):
+    try:
+        low_stock_count = 0
+        with open(CSV_FILE,'w', newline='')as csvfile:
+            writer = csv.writer(csvfile)
+            for a in assets:
+                if(a.is_low_stock()):
+                    writer.writerow(["ID: " + a.get_asset_id()])
+                    writer.writerow  (["Name: "+a.get_asset_name()])
+                    writer.writerow (["Status: "+a.get_status()])
+                    writer.writerow (["Location: "+a.get_location()])
+                    writer.writerow (["Type: "+a.get_type()])
+                    writer.writerow  (["Quantity: "+a.get_quantity_string()])
+                    writer.writerow  (["Threshold: "+a.get_threshold()])
+                    writer.writerow  (["Description: "+a.get_description()])
+                    writer.writerow  (["---------------------------------------"])
+                    low_stock_count +=1
+            if low_stock_count > 0:   
+                print(f"\n[SYSTEM] Low stock export saved ")    
+    except Exception as e:
+        print(f"[ERROR] Could not export CSV: {e}")
+
+
 def list_assets(assets):
     if not assets:
         print("Inventory is empty.")
         return
 
+    low_stock_found = False # Track for CSV export
     print(f"\n--- Asset Inventory ({len(assets)} items) ---")
     for a in assets:
         print("-" * 40)
@@ -318,11 +503,21 @@ def list_assets(assets):
         print(f"Name:        {a.get_asset_name()}")
         print(f"Status:      {a.get_status()}")
         print(f"Location:    {a.get_location()}")
+        print(f"Threshold:   {a.get_threshold()}")
         print(f"Quantity:    {a.get_quantity()}")
         print(f"Description: {a.get_description()}")
 
+
+        if a.get_status() == "Out of Service":
+            print(f"Maint. Reason:   {a.maintenance_reason}")
+            print(f"Expected Return: {a.return_date}")
+
         if a.is_low_stock():
             alerter.send_low_alert(a.get_threshold())
+            low_stock_found = True
+
+    if low_stock_found:
+             csv_export(assets)    
 
 
 def search_assets(assets):
@@ -416,7 +611,12 @@ def update_asset_status(assets, role):
 
 
 def inventory_menu(assets, role):
+     
+    
     while True:
+        #changes expired assets status to available. 
+        clean_inventory(assets)
+        
         print("\n=== Inventory Management ===")
         print("1. Add Asset")
         print("2. List Assets")
@@ -428,7 +628,7 @@ def inventory_menu(assets, role):
         print("8. Back to Main Menu")
 
         choice = input("Select: ").strip()
-
+        clean_inventory(assets)
         if choice == "1":
             add_asset(assets, role)
         elif choice == "2":
