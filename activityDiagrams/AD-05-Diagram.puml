@@ -1,0 +1,108 @@
+@startuml
+title Activity Diagram: UAT-I-001 - Account Lockout After 5 Failed Attempts
+
+|Research Student|
+start
+:Navigate to Login Page;
+
+|System|
+:Initialize FailedAttempts = 0;
+:Load User Credential Database;
+
+|Research Student|
+while () is (FailedAttempts < 5?)
+  :Enter Credentials;
+  :Click 'Login';
+
+  |System|
+  :Receive Credentials;
+  :Validate Credentials;
+
+  if () then (Credentials is Valid)
+    :Log in User;
+    |Research Student|
+    :Redirect to Dashboard;
+    stop
+  else (Credentials Not Valid)
+    |System|
+    :Increment FailedAttempts;
+    if () then (FailedAttempts < 5)
+      |Research Student|
+      :See "Invalid Username or Password" Message;
+    else (FailedAttempts == 5)
+      ' This is the 5th attempt.
+      ' Loop will now terminate, and lockout logic will begin.
+    endif
+  endif
+endwhile
+
+|System|
+:Set AccountStatus = 'Locked';
+:Start 10-Minute Lockout Timer;
+
+|Research Student|
+:See "Account Locked. Please Try Again in 10 Minutes." Message;
+
+|System|
+fork
+  |Research Student|
+  :Immediately Attempt Login
+  with CORRECT Credentials;
+
+  |System|
+  :Receive Credentials;
+  :Check AccountStatus;
+  if () then (AccountStatus == 'Locked')
+    |Research Student|
+    :See "Account is Locked" Message;
+    :Login Fails;
+  else (AccountStatus != 'Locked')
+    :Log in User;
+    stop
+  endif
+
+fork again
+  |System|
+  :Generate Alert Notification;
+  :Send Alert to LAM;
+
+  |Lab Asset Manager|
+  :Log In (Separate Session);
+  :Navigate to Alerts Dashboard;
+  :View Alert: "User 'r_student' Locked";
+
+end fork
+
+|System|
+:Wait 10 Minutes (Timer Expires);
+:Set AccountStatus = 'Active';
+:Reset FailedAttempts Counter;
+
+|Research Student|
+:Wait 11+ Minutes (from Lockout Time);
+:Attempt Login with CORRECT Credentials;
+
+|System|
+:Receive Credentials;
+:Validate Credentials;
+
+if () then (Credentials is Valid)
+  :Check AccountStatus;
+  if () then (AccountStatus != 'Locked')
+    :Log in User;
+    |Research Student|
+    :Redirect to Dashboard;
+    stop
+  else (AccountStatus == 'Locked')
+    :Display "Account is Locked" Message;
+    stop
+  endif
+else (Credentials Not Valid)
+  |System|
+  :Increment FailedAttempts;
+  |Research Student|
+  :See "Invalid Username or Password" Message;
+  stop
+endif
+
+@enduml
