@@ -255,13 +255,15 @@ class Reservation:
             print("You are not the Lab Administrator! Please choose another option.")
             return
 
-        print("Here is a list of all Reservations")
-        reservation_number = 1
-        for r in reservations:
-            print(f"Reservation {reservation_number}:")
+        if not reservations:
+            print("No reservations to show.")
+            return
+
+         print("Here is a list of all Reservations")
+        for idx, r in enumerate(reservations, start=1):
+            print(f"Reservation {idx}:")
             r.print_reservation()
             print("------------------------------------------")
-            reservation_number += 1
 
     # --------------------------
     # Remove Expired
