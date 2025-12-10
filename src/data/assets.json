@@ -2,15 +2,15 @@
     {
         "asset_id": "1001",
         "asset_name": "SolidWorks 2024",
-        "asset_status": "Available",
+        "asset_status": "Out of Service",
         "asset_type": "Software",
-        "asset_location": "Server - License Server 1",
+        "asset_location": "Server - Lincense Server 2",
         "asset_quantity": 50,
-        "asset_description": "3D CAD design software network license.",
+        "asset_description": "3D CAD design software network licnese.",
         "asset_threshold": 0,
         "reservation_end_datetimes": [],
-        "maintenance_reason": "",
-        "return_date": ""
+        "maintenance_reason": "Because I want to",
+        "return_date": "2027-02-21"
     },
     {
         "asset_id": "1002",
@@ -28,7 +28,7 @@
     {
         "asset_id": "1003",
         "asset_name": "Tektronix Oscilloscope",
-        "asset_status": "Available",
+        "asset_status": "Under Maintenance",
         "asset_type": "Non-consumable",
         "asset_location": "Repair Bay",
         "asset_quantity": 1,
@@ -44,7 +44,7 @@
         "asset_status": "Available",
         "asset_type": "Consumable",
         "asset_location": "Cabinet C - Shelf 2",
-        "asset_quantity": 6,
+        "asset_quantity": 8,
         "asset_description": "1kg Spool of 1.75mm PLA filament for 3D printing.",
         "asset_threshold": 2,
         "reservation_end_datetimes": [],
@@ -54,7 +54,7 @@
     {
         "asset_id": "1005",
         "asset_name": "Fluke Multimeter",
-        "asset_status": "Reserved",
+        "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Tool Drawer 1",
         "asset_quantity": 12,
@@ -96,12 +96,10 @@
         "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Cabinet A",
-        "asset_quantity": 11,
+        "asset_quantity": 1,
         "asset_description": "Uno R3 board with breadboard and jumper wires.",
-        "asset_threshold": 3,
-        "reservation_end_datetimes": [
-            "2028-12-13 00:00:00"
-        ],
+        "asset_threshold": 1,
+        "reservation_end_datetimes": [],
         "maintenance_reason": "",
         "return_date": ""
     },
@@ -111,7 +109,7 @@
         "asset_status": "Low Stock",
         "asset_type": "Consumable",
         "asset_location": "Flammables Cabinet",
-        "asset_quantity": 0,
+        "asset_quantity": 1,
         "asset_description": "500ml bottle for electronics cleaning.",
         "asset_threshold": 2,
         "reservation_end_datetimes": [],
@@ -121,14 +119,14 @@
     {
         "asset_id": "1010",
         "asset_name": "Soldering Station",
-        "asset_status": "Available",
+        "asset_status": "Reserved",
         "asset_type": "Non-consumable",
         "asset_location": "Workbench 2",
-        "asset_quantity": 2,
+        "asset_quantity": 4,
         "asset_description": "Temperature controlled ESD safe soldering station.",
         "asset_threshold": 0,
         "reservation_end_datetimes": [
-            "2028-12-13 00:00:00"
+            "2025-12-12 10:55:21"
         ],
         "maintenance_reason": "",
         "return_date": ""

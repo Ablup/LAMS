@@ -5,8 +5,13 @@ import sys  # Added for clean exit
 # Import Classes
 # Ensure these files exist in your classes/ folder
 from classes.Asset import inventory_menu, parse_asset_JSON
+from classes.Log import Log
 from classes.Reservation import Reservation
 from classes.User import User
+from classes.Alert import Alert
+
+# Initialize the Alert class
+alerter = Alert()
 
 # -----[ Helper Functions] -----
 
@@ -25,17 +30,14 @@ def login(failed_attempts, lockout):
             return None
 
         # ----- FR-09: Check Lockout Status -----
-        # If user is in lockout dictionary, check if time has passed
         if username in lockout:
+            password = input("Enter Password: ").strip()
             now = datetime.datetime.now()
             if now < lockout[username]:
                 remaining = int((lockout[username] - now).total_seconds() // 60) + 1
-                print(
-                    f"\n\033[31m[ACCESS DENIED] Account Locked. Try Again in {remaining} Minutes.\033[0m"
-                )
+                alerter.send_account_lockout(remaining, username)
                 continue
             else:
-                # Lockout Expired, clear the record
                 del lockout[username]
                 failed_attempts[username] = 0
 
@@ -45,44 +47,28 @@ def login(failed_attempts, lockout):
         authenticated_user = User.login_user(username, password)
 
         if authenticated_user:
-            # SUCCESS
-            print(
-                f"\n\033[32mLogin Successful! Welcome, {authenticated_user.get_username()}.\033[0m"
-            )
-
-            # Reset Counters on Success
+            alerter.alert_success(authenticated_user.get_username())
             failed_attempts[username] = 0
             return authenticated_user
         else:
-            # FAILURE
             current_fails = failed_attempts.get(username, 0) + 1
             failed_attempts[username] = current_fails
-
-            print(f"\n\033[31m[ERROR] Invalid Username or Password.\033[0m")
+            alerter.alert_failed_login_attempt(username)
             print(f"Attempt {current_fails} of 5.")
 
-            # ----- FR-09: Apply Lockout after 5 failures -----
             if current_fails >= 5:
-                print(
-                    "\033[31m[SECURITY ALERT] Too Many Failed Attempts. Account Locked for 10 Minutes.\033[0m"
-                )
-                # Set lockout time to 10 minutes from now
+                alerter.send_account_lockout(10, username)
                 lockout[username] = datetime.datetime.now() + datetime.timedelta(
                     minutes=10
                 )
-
-                # Notify Manager (Mocked)
-                print(
-                    f"\033[34m[SYSTEM LOG] Notification Sent to Lab Manager: User '{username}' Locked Out.\033[0m"
-                )
-
-                # Reset attempt counter so they have to start fresh after lockout
+                alerter.notify_asset_manager_of_lockout(username)
+                logger = Log()
+                logger.record_lockout_log(User(username, "", ""))
                 failed_attempts[username] = 0
 
 
 # ----- [Main Application Loop] -----
 def main():
-    # Session storage for security
     failed_attempts = {}
     lockout = {}
 
@@ -103,41 +89,56 @@ def main():
                 role = current_user.get_role()
                 print(f"Identified as: [{role}]")
 
-                # --- Common Menu Loop for Authenticated Users ---
-                # We use a loop here so users stay logged in until they choose 'Exit'
                 user_choice = -1
-                while user_choice != "3":
+                while user_choice != "5":
                     print(f"\n--- {role} Menu ---")
                     print("1. Access Assets Inventory")
                     print("2. Access Reservations")
-                    print("3. Logout")
+
+                    # --- PERMISSION CHECK 1: Only show this option to Managers ---
+                    if role == "Lab Asset Manager":
+                        print("3. Access Logs")
+                        print("4. Access Past Alerts")
+
+                    print("5. Logout")
 
                     user_choice = input("Choose an Option: ").strip()
 
-                    # --- Option 1: Inventory (FR-02, FR-03, FR-10, FR-13, FR-14) ---
+                    # --- Option 1: Inventory ---
                     if user_choice == "1":
                         assets = parse_asset_JSON()
-                        # Pass the role so the menu knows whether to show "Add/Edit" buttons
                         inventory_menu(assets, role)
 
-                    # --- Option 2: Reservations (FR-05, FR-06, FR-11) ---
+                    # --- Option 2: Reservations ---
                     elif user_choice == "2":
                         assets = parse_asset_JSON()
                         reservations = Reservation.load_reservations_from_logs(assets)
-                        # Pass current_user object so we know WHO is reserving
                         Reservation.reservation_menu(current_user, assets, reservations)
 
-                    # --- Option 3: Logout ---
+                    # --- Option 3: Logs (RESTRICTED) ---
                     elif user_choice == "3":
+                        # --- PERMISSION CHECK 2: Block access if not Manager ---
+                        if role == "Lab Asset Manager":
+                            logger = Log()
+                            logger.print_logs()
+
+                    # --- Option 4: Notifications ---
+                    elif user_choice == "4":
+                        if role == "Lab Asset Manager":
+                            alerter.check_alerts()
+
+
+                    # --- Option 5: Logout ---
+                    elif user_choice == "5":
                         print("Logging Out...")
-                        break  # Breaks the inner loop, returns to Main Menu
+                        break
 
                     else:
                         print("Invalid Option!")
 
         elif choice == "2":
             print("Exiting System. Goodbye!")
-            sys.exit()  # Clean exit
+            sys.exit()
 
         else:
             print("Invalid selection. Please try again.")

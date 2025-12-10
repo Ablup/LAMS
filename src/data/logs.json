@@ -1,151 +1,84 @@
 [
-    {
-        "log_id": 2,
-        "log_type": "Cancellation",
-        "timestamp": "2025-12-04 13:02:02",
-        "user_id": "r_student",
-        "canceled_reservation_owner": "r_student",
-        "start_time": "2026-10-10 12:00:00",
-        "end_time": "2027-10-10 23:00:00",
-        "assets": [
-            "Isopropyl Alcohol (99%)"
-        ],
-        "status": [
-            "Low Stock"
-        ],
-        "consumables": {
-            "Isopropyl Alcohol (99%)": 1
-        },
-        "cancellation_reason": "2"
+  {
+    "log_id": 8,
+    "log_type": "Reservation",
+    "timestamp": "2025-12-05 08:30:00",
+    "user_id": "alice_engineer",
+    "reservation_owner": "alice_engineer",
+    "start_time": "2025-12-06 14:00:00",
+    "end_time": "2025-12-06 16:00:00",
+    "assets": ["Leica Digital Microscope"],
+    "status": ["Reserved"],
+    "consumables": {},
+    "notes": "PCB inspection for quality control."
+  },
+  {
+    "log_id": 9,
+    "log_type": "Reservation",
+    "timestamp": "2025-12-05 09:45:12",
+    "user_id": "bob_builder",
+    "reservation_owner": "bob_builder",
+    "start_time": "2025-12-07 10:00:00",
+    "end_time": "2025-12-07 12:00:00",
+    "assets": ["Arduino Starter Kit", "Fluke Multimeter"],
+    "status": ["Reserved", "Reserved"],
+    "consumables": {},
+    "notes": "Intro to Electronics homework."
+  },
+  {
+    "log_id": 10,
+    "log_type": "Cancellation",
+    "timestamp": "2025-12-05 13:20:00",
+    "user_id": "alice_engineer",
+    "reservation_owner": "alice_engineer",
+    "canceled_reservation_owner": "alice_engineer",
+    "start_time": "2025-12-06 14:00:00",
+    "end_time": "2025-12-06 16:00:00",
+    "assets": ["Leica Digital Microscope"],
+    "status": ["Reserved"],
+    "consumables": {},
+    "cancellation_reason": "Meeting rescheduled, lab time no longer needed."
+  },
+  {
+    "log_id": 11,
+    "log_type": "Reservation",
+    "timestamp": "2025-12-06 11:00:00",
+    "user_id": "prof_oak",
+    "reservation_owner": "prof_oak",
+    "start_time": "2025-12-10 09:00:00",
+    "end_time": "2025-12-10 11:00:00",
+    "assets": ["Safety Goggles"],
+    "status": ["Reserved"],
+    "consumables": {},
+    "notes": "Reserving 20 pairs for Chemistry 101 Lab demo. (Bulk reservation handled via Quantity logic)"
+  },
+  {
+    "log_id": 12,
+    "log_type": "Reservation",
+    "timestamp": "2025-12-06 15:30:22",
+    "user_id": "maker_mike",
+    "reservation_owner": "maker_mike",
+    "start_time": "2025-12-08 13:00:00",
+    "end_time": "2025-12-08 18:00:00",
+    "assets": [],
+    "status": [],
+    "consumables": {
+      "PLA Filament (White)": 2
     },
-    {
-        "log_id": 3,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-04 14:18:25",
-        "user_id": "lam_user",
-        "reservation_owner": "lam_user",
-        "start_time": "2026-12-10 19:00:00",
-        "end_time": "2026-12-11 19:00:00",
-        "assets": [
-            "Safety Goggles"
-        ],
-        "status": [
-            "Reserved"
-        ],
-        "consumables": {}
-    },
-    {
-        "log_id": 5,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-04 16:21:20",
-        "user_id": "r_student",
-        "reservation_owner": "r_student",
-        "start_time": "2025-12-05 04:21:00",
-        "end_time": "2025-12-05 06:21:00",
-        "assets": [
-            "Isopropyl Alcohol (99%)"
-        ],
-        "status": [
-            "Low Stock"
-        ],
-        "consumables": {
-            "Isopropyl Alcohol (99%)": 1
-        }
-    },
-    {
-        "log_id": 6,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-07 20:46:09",
-        "user_id": "r_student",
-        "reservation_owner": "r_student",
-        "start_time": "2025-12-12 09:00:00",
-        "end_time": "2026-12-13 10:00:00",
-        "assets": [
-            "Soldering Station"
-        ],
-        "status": [
-            "Reserved"
-        ],
-        "consumables": {}
-    },
-    {
-        "log_id": 7,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-07 21:32:09",
-        "user_id": "r_student",
-        "reservation_owner": "r_student",
-        "start_time": "2025-12-12 09:00:00",
-        "end_time": "2026-01-01 10:00:00",
-        "assets": [
-            "Fluke Multimeter"
-        ],
-        "status": [
-            "Reserved"
-        ],
-        "consumables": {}
-    },
-    {
-        "log_id": 8,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-09 20:25:04",
-        "user_id": "lam_user",
-        "reservation_owner": "lam_user",
-        "start_time": "2026-10-10 00:00:00",
-        "end_time": "2027-10-10 00:00:00",
-        "assets": [
-            "Arduino Starter Kit",
-            "PLA Filament (White)"
-        ],
-        "status": [
-            "Available",
-            "Available"
-        ],
-        "consumables": [
-            2,
-            2
-        ]
-    },
-    {
-        "log_id": 8,
-        "log_type": "Cancellation",
-        "timestamp": "2025-12-10 09:47:34",
-        "user_id": "lam_user",
-        "canceled_reservation_owner": "lam_user",
-        "start_time": "2025-12-12 15:00:00",
-        "end_time": "2026-10-10 16:00:00",
-        "assets": [
-            "Soldering Station",
-            "Arduino Starter Kit"
-        ],
-        "status": [
-            "Available",
-            "Available"
-        ],
-        "consumables": [
-            0,
-            0
-        ],
-        "cancellation_reason": "a"
-    },
-    {
-        "log_id": 8,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-10 09:51:35",
-        "user_id": "lam_user",
-        "reservation_owner": "lam_user",
-        "start_time": "2027-08-08 00:00:00",
-        "end_time": "2028-12-13 00:00:00",
-        "assets": [
-            "Soldering Station",
-            "Arduino Starter Kit"
-        ],
-        "status": [
-            "Available",
-            "Available"
-        ],
-        "consumables": [
-            2,
-            2
-        ]
-    }
+    "notes": "Reserving 3D printer filament for overnight print."
+  },
+  {
+    "log_id": 13,
+    "log_type": "Cancellation",
+    "timestamp": "2025-12-07 08:05:10",
+    "user_id": "bob_builder",
+    "reservation_owner": "bob_builder",
+    "canceled_reservation_owner": "bob_builder",
+    "start_time": "2025-12-07 10:00:00",
+    "end_time": "2025-12-07 12:00:00",
+    "assets": ["Arduino Starter Kit", "Fluke Multimeter"],
+    "status": ["Reserved", "Reserved"],
+    "consumables": {},
+    "cancellation_reason": "Completed assignment early using personal equipment."
+  }
 ]
