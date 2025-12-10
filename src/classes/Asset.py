@@ -170,7 +170,6 @@ class Asset:
             pass
 
     def remove_reservation_end(self, reservation_end):
-         def remove_reservation_end(self, reservation_end):
         if hasattr(self, 'reservation_end_datetimes'):
             if reservation_end in self.reservation_end_datetimes:
                 self.reservation_end_datetimes.remove(reservation_end)
