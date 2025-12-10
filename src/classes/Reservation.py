@@ -293,9 +293,9 @@ class Reservation:
                             if asset.get_asset_name()==b.get_asset_name():
                                 if b.get_type() != "Consumable":
                                     b.restore_quantity(asset.get_quantity())
-                                    asset.self
+                                    b.self
                                     time_str = res.get_time_end().strftime("%Y-%m-%d %H:%M:%S")
-                                    asset.remove_reservation_end(time_str)
+                                    b.remove_reservation_end(time_str)
                     # Remove from the local runtime list
                     reservations.pop(i)
 
