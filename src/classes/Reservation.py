@@ -319,7 +319,7 @@ class Reservation:
             if user_choice == 1:
                 Reservation.make_reservation(current_user, assets, reservations)
             elif user_choice == 2:
-                Reservation.cancel_reservation(current_user, reservations)
+                Reservation.cancel_reservation(current_user, reservations,assets)
             elif user_choice == 3:
                 Reservation.list_user_reservations(current_user, reservations)
             elif user_choice == 4:
