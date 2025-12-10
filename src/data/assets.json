@@ -47,9 +47,7 @@
         "asset_quantity": 6,
         "asset_description": "1kg Spool of 1.75mm PLA filament for 3D printing.",
         "asset_threshold": 2,
-        "reservation_end_datetimes": [
-            "2027-10-10 00:00:00"
-        ],
+        "reservation_end_datetimes": [],
         "maintenance_reason": "",
         "return_date": ""
     },
@@ -98,11 +96,11 @@
         "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Cabinet A",
-        "asset_quantity": 13,
+        "asset_quantity": 11,
         "asset_description": "Uno R3 board with breadboard and jumper wires.",
         "asset_threshold": 3,
         "reservation_end_datetimes": [
-            "2027-10-10 00:00:00"
+            "2028-12-13 00:00:00"
         ],
         "maintenance_reason": "",
         "return_date": ""
@@ -123,13 +121,15 @@
     {
         "asset_id": "1010",
         "asset_name": "Soldering Station",
-        "asset_status": "Reserved",
+        "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Workbench 2",
-        "asset_quantity": 4,
+        "asset_quantity": 2,
         "asset_description": "Temperature controlled ESD safe soldering station.",
         "asset_threshold": 0,
-        "reservation_end_datetimes": [],
+        "reservation_end_datetimes": [
+            "2028-12-13 00:00:00"
+        ],
         "maintenance_reason": "",
         "return_date": ""
     }

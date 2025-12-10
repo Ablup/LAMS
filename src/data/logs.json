@@ -19,24 +19,6 @@
         "cancellation_reason": "2"
     },
     {
-        "log_id": 2,
-        "log_type": "Reservation",
-        "timestamp": "2025-12-04 13:11:11",
-        "user_id": "lam_user",
-        "reservation_owner": "lam_user",
-        "start_time": "2025-12-12 15:00:00",
-        "end_time": "2026-10-10 16:00:00",
-        "assets": [
-            "Soldering Station",
-            "Arduino Starter Kit"
-        ],
-        "status": [
-            "Reserved",
-            "Reserved"
-        ],
-        "consumables": {}
-    },
-    {
         "log_id": 3,
         "log_type": "Reservation",
         "timestamp": "2025-12-04 14:18:25",
@@ -122,6 +104,48 @@
             2,
             2
         ]
+    },
+    {
+        "log_id": 8,
+        "log_type": "Cancellation",
+        "timestamp": "2025-12-10 09:47:34",
+        "user_id": "lam_user",
+        "canceled_reservation_owner": "lam_user",
+        "start_time": "2025-12-12 15:00:00",
+        "end_time": "2026-10-10 16:00:00",
+        "assets": [
+            "Soldering Station",
+            "Arduino Starter Kit"
+        ],
+        "status": [
+            "Available",
+            "Available"
+        ],
+        "consumables": [
+            0,
+            0
+        ],
+        "cancellation_reason": "a"
+    },
+    {
+        "log_id": 8,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-10 09:51:35",
+        "user_id": "lam_user",
+        "reservation_owner": "lam_user",
+        "start_time": "2027-08-08 00:00:00",
+        "end_time": "2028-12-13 00:00:00",
+        "assets": [
+            "Soldering Station",
+            "Arduino Starter Kit"
+        ],
+        "status": [
+            "Available",
+            "Available"
+        ],
+        "consumables": [
+            2,
+            2
+        ]
     }
-    
 ]
