@@ -28,7 +28,7 @@
     {
         "asset_id": "1003",
         "asset_name": "Tektronix Oscilloscope",
-        "asset_status": "Under Maintenance",
+        "asset_status": "Out of Service",
         "asset_type": "Non-consumable",
         "asset_location": "Repair Bay",
         "asset_quantity": 1,
