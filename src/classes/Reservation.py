@@ -290,7 +290,7 @@ class Reservation:
                 # We need to tell the assets involved that this time block is free
                     for b in assets:
                         for asset in res.booked_assets:
-                            if asset.get_name()==b.get_name():
+                            if asset.get_asset_name()==b.get_asset_name():
                                 if b.get_type() != "Consumable":
                                     b.restore_quantity(asset.get_quantity())
                                     asset.self
