@@ -44,10 +44,12 @@
         "asset_status": "Available",
         "asset_type": "Consumable",
         "asset_location": "Cabinet C - Shelf 2",
-        "asset_quantity": 8,
+        "asset_quantity": 6,
         "asset_description": "1kg Spool of 1.75mm PLA filament for 3D printing.",
         "asset_threshold": 2,
-        "reservation_end_datetimes": [],
+        "reservation_end_datetimes": [
+            "2027-10-10 00:00:00"
+        ],
         "maintenance_reason": "",
         "return_date": ""
     },
@@ -60,9 +62,7 @@
         "asset_quantity": 12,
         "asset_description": "Industrial True-RMS Multimeter.",
         "asset_threshold": 5,
-        "reservation_end_datetimes": [
-            "2026-01-01 10:00:00"
-        ],
+        "reservation_end_datetimes": [],
         "maintenance_reason": "",
         "return_date": ""
     },
@@ -98,10 +98,12 @@
         "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Cabinet A",
-        "asset_quantity": 15,
+        "asset_quantity": 13,
         "asset_description": "Uno R3 board with breadboard and jumper wires.",
         "asset_threshold": 3,
-        "reservation_end_datetimes": [],
+        "reservation_end_datetimes": [
+            "2027-10-10 00:00:00"
+        ],
         "maintenance_reason": "",
         "return_date": ""
     },

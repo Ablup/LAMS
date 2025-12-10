@@ -117,5 +117,26 @@
             "Reserved"
         ],
         "consumables": {}
+    },
+    {
+        "log_id": 8,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-09 20:25:04",
+        "user_id": "lam_user",
+        "reservation_owner": "lam_user",
+        "start_time": "2026-10-10 00:00:00",
+        "end_time": "2027-10-10 00:00:00",
+        "assets": [
+            "Arduino Starter Kit",
+            "PLA Filament (White)"
+        ],
+        "status": [
+            "Available",
+            "Available"
+        ],
+        "consumables": [
+            2,
+            2
+        ]
     }
 ]

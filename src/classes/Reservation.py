@@ -23,7 +23,7 @@ class Reservation:
         self.time_start = time_start
         self.time_end = time_end
         self.booked_assets = []
-        self.consumable_quantities = {}  # track consumable quantities per asset
+        self.consumable_quantities = [] # track consumable quantities per asset
 
     # --------------------------
     # Getters
@@ -82,7 +82,7 @@ class Reservation:
         current_datetime = datetime.now()
         temp_assets = assets.copy()
         booked_assets = []
-        consumable_quantities = {}
+        consumable_quantities = []
 
         list_assets(assets)
         break_loop=False
@@ -99,12 +99,12 @@ class Reservation:
                 try:
                     quantity = int(input(f"Enter quantity for {user_asset_choice} (1-{asset.get_quantity()}): "))
                     if 1 <= int(quantity) <= int(asset.get_quantity()):
+                            consumable_quantities.append(quantity)
                             break
                     else:
                         print("Invalid quantity.")
                 except ValueError:
                     print("Enter a valid number.")
-                consumable_quantities[asset.get_asset_name()] = quantity
 
             booked_assets.append(asset)
             if user.get_role()=="Research Student":
@@ -162,7 +162,7 @@ class Reservation:
         reservations.append(new_reservation)
 
         # Update asset status and quantities
-        Asset.change_status_and_end_datetimes(assets,booked_assets, end_dt, list(consumable_quantities.values()))
+        Asset.change_status_and_end_datetimes(assets,booked_assets, end_dt, consumable_quantities)
 
         print("Reservation successful!")
         new_reservation.print_reservation()
@@ -173,15 +173,18 @@ class Reservation:
     # Cancel reservation
     # --------------------------
     @staticmethod
-    def cancel_reservation(user, reservations,assets):
+    def cancel_reservation(user, reservations, assets):
         log = Log()
         user_role = user.get_role()
 
-        # Lab Asset Manager can cancel any reservation
+        # --------------------------
+        # Admin can cancel any reservation
+        # --------------------------
         if user_role == "Lab Asset Manager":
             for idx, res in enumerate(reservations):
                 print(
-                    f"{idx}: {res.get_reservation_maker()} | {res.get_time_start()} - {res.get_time_end()}"
+                    f"{idx}: {res.get_reservation_maker()} | "
+                    f"{res.get_time_start()} - {res.get_time_end()}"
                 )
 
             try:
@@ -189,76 +192,61 @@ class Reservation:
                 res_to_cancel = reservations.pop(choice)
                 print("Reservation cancelled successfully.")
 
-                # Restore assets
-                for b in assets:
-                    for asset in res_to_cancel.booked_assets:
-                        if asset.get_name()==b.get_name():
-                                quantity = res_to_cancel.consumable_quantities.get(
-                                    b.get_asset_name(), 0
-                                )
-                                b.restore_quantity(quantity)
-                                b.remove_reservation_end(res_to_cancel.get_time_end())
+                # Restore quantities (LIST BASED FIX)
+                for i, booked_asset in enumerate(res_to_cancel.booked_assets):
+                    qty = res_to_cancel.consumable_quantities[i]
 
-                # Log cancellation
+                    # Find the real asset object in the master list
+                    for real in assets:
+                        if real.get_asset_name() == booked_asset.get_asset_name():
+                            real.restore_quantity(qty)
+                            real.remove_reservation_end(res_to_cancel.get_time_end())
+                            break
+
                 log.record_cancellation_log(user, res_to_cancel)
 
             except (ValueError, IndexError):
                 print("Invalid selection.")
             return
 
-        # Normal users can only cancel their own reservations
-        user_reservations = [
+        # --------------------------
+        # Normal users cancel their own reservations only
+        # --------------------------
+        user_res = [
             (idx, r)
             for idx, r in enumerate(reservations)
             if r.get_reservation_maker() == user.get_username()
         ]
 
-        if not user_reservations:
+        if not user_res:
             print("You have no reservations to cancel.")
             return
 
         print("Your Reservations:")
-        for idx, (real_idx, r) in enumerate(user_reservations):
+        for idx, (real_idx, r) in enumerate(user_res):
             print(f"{idx}: {r.get_time_start()} - {r.get_time_end()}")
 
         try:
             selection = int(input("Enter reservation number to cancel: "))
-            real_index = user_reservations[selection][0]
+            real_index = user_res[selection][0]
             res_to_cancel = reservations.pop(real_index)
-
             print("Reservation cancelled successfully.")
 
-            # Restore assets
-            for b in assets:
-                    for asset in res_to_cancel.booked_assets:
-                        if asset.get_name()==b.get_name():
-                             if asset.get_name()==b.get_name():
-                                quantity = res_to_cancel.consumable_quantities.get(
-                                    b.get_asset_name(), 0
-                                )
-                                b.restore_quantity(quantity)
-                                b.remove_reservation_end(res_to_cancel.get_time_end())
-            # Log cancellation
+        
+            for i, booked_asset in enumerate(res_to_cancel.booked_assets):
+                qty = res_to_cancel.consumable_quantities[i]
+
+                for real in assets:
+                    if real.get_asset_name() == booked_asset.get_asset_name():
+                        real.restore_quantity(qty)
+                        real.remove_reservation_end(res_to_cancel.get_time_end())
+                        break
+
             log.record_cancellation_log(user, res_to_cancel)
 
         except (ValueError, IndexError):
             print("Invalid selection.")
 
-    # --------------------------
-    # List reservations for a user
-    # --------------------------
-    @staticmethod
-    def list_user_reservations(user, reservations):
-        username = user.get_username()
-        reservation_number = 1
-        for r in reservations:
-            if r.get_reservation_maker() == username:
-                print(f"Reservation {reservation_number}:")
-                r.print_reservation()
-                print("------------------------------------------")
-                reservation_number += 1
-
-    # --------------------------
     # List all reservations (admin)
     # --------------------------
     @staticmethod

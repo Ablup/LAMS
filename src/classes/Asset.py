@@ -165,17 +165,27 @@ class Asset:
                 return False
         return True 
     @staticmethod    
-    def change_status_and_end_datetimes(assets,booked_assets,end_datetime,quantities_list):
-        quantity_idx=0
+    def change_status_and_end_datetimes(assets, booked_assets, end_datetime, quantities_list):
+        quantity_idx = 0
+
         for a in booked_assets:
             for b in assets:
-                if b.get_asset_name()==a.get_asset_name():
-                        b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
-                        b.restore_quantity(-quantities_list[quantity_idx])
-                        quanity_idx+=1
-                        b.is_low_stock()
-                        if b.get_quanity()=="0":
-                            b.update_status("Reserved")
+                if b.get_asset_name() == a.get_asset_name():
+
+                    b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
+
+                    # restore correctly
+                    b.restore_quantity(-quantities_list[quantity_idx])
+
+                    quantity_idx += 1
+
+                    b.is_low_stock()
+
+                    if b.get_quantity() == "0":
+                        b.update_status("Reserved")
+
+                    break  # <<< FIX: prevents index overflow
+
         save_asset_to_JSON(assets)
     @staticmethod
     # Remove a reservation end datetime when reservation is canceled
