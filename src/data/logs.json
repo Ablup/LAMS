@@ -1,1 +1,121 @@
-
+[
+    {
+        "log_id": 2,
+        "log_type": "Cancellation",
+        "timestamp": "2025-12-04 13:02:02",
+        "user_id": "r_student",
+        "canceled_reservation_owner": "r_student",
+        "start_time": "2026-10-10 12:00:00",
+        "end_time": "2027-10-10 23:00:00",
+        "assets": [
+            "Isopropyl Alcohol (99%)"
+        ],
+        "status": [
+            "Low Stock"
+        ],
+        "consumables": {
+            "Isopropyl Alcohol (99%)": 1
+        },
+        "cancellation_reason": "2"
+    },
+    {
+        "log_id": 2,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-04 13:11:11",
+        "user_id": "lam_user",
+        "reservation_owner": "lam_user",
+        "start_time": "2025-12-12 15:00:00",
+        "end_time": "2026-10-10 16:00:00",
+        "assets": [
+            "Soldering Station",
+            "Arduino Starter Kit"
+        ],
+        "status": [
+            "Reserved",
+            "Reserved"
+        ],
+        "consumables": {}
+    },
+    {
+        "log_id": 3,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-04 14:18:25",
+        "user_id": "lam_user",
+        "reservation_owner": "lam_user",
+        "start_time": "2026-12-10 19:00:00",
+        "end_time": "2026-12-11 19:00:00",
+        "assets": [
+            "Safety Goggles"
+        ],
+        "status": [
+            "Reserved"
+        ],
+        "consumables": {}
+    },
+    {
+        "log_id": 4,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-04 15:28:15",
+        "user_id": "r_student",
+        "reservation_owner": "r_student",
+        "start_time": "2026-10-10 08:00:00",
+        "end_time": "2026-11-12 08:00:00",
+        "assets": [
+            "MATLAB License"
+        ],
+        "status": [
+            "Reserved"
+        ],
+        "consumables": {}
+    },
+    {
+        "log_id": 5,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-04 16:21:20",
+        "user_id": "r_student",
+        "reservation_owner": "r_student",
+        "start_time": "2025-12-05 04:21:00",
+        "end_time": "2025-12-05 06:21:00",
+        "assets": [
+            "Isopropyl Alcohol (99%)"
+        ],
+        "status": [
+            "Low Stock"
+        ],
+        "consumables": {
+            "Isopropyl Alcohol (99%)": 1
+        }
+    },
+    {
+        "log_id": 6,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-07 20:46:09",
+        "user_id": "r_student",
+        "reservation_owner": "r_student",
+        "start_time": "2025-12-12 09:00:00",
+        "end_time": "2026-12-13 10:00:00",
+        "assets": [
+            "Soldering Station"
+        ],
+        "status": [
+            "Reserved"
+        ],
+        "consumables": {}
+    },
+    {
+        "log_id": 7,
+        "log_type": "Reservation",
+        "timestamp": "2025-12-07 21:32:09",
+        "user_id": "r_student",
+        "reservation_owner": "r_student",
+        "start_time": "2025-12-12 09:00:00",
+        "end_time": "2026-01-01 10:00:00",
+        "assets": [
+            "Fluke Multimeter"
+        ],
+        "status": [
+            "Reserved"
+        ],
+        "consumables": {}
+    }
+]
