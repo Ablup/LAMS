@@ -96,9 +96,9 @@
         "asset_status": "Available",
         "asset_type": "Non-consumable",
         "asset_location": "Cabinet A",
-        "asset_quantity": 15,
+        "asset_quantity": 1,
         "asset_description": "Uno R3 board with breadboard and jumper wires.",
-        "asset_threshold": 3,
+        "asset_threshold": 1,
         "reservation_end_datetimes": [],
         "maintenance_reason": "",
         "return_date": ""
