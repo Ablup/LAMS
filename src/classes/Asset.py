@@ -214,8 +214,7 @@ class Asset:
         
     @staticmethod
     def change_status_and_end_datetimes(assets, booked_assets, end_datetime, quantities_list):
-       quantity_idx = 0
-
+        quantity_idx = 0
         for a in booked_assets:
             for b in assets:
                 if b.get_asset_name() == a.get_asset_name():
