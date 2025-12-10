@@ -331,61 +331,63 @@ class Reservation:
                 sys.exit("Exiting Application. Goodbye!")
             else:
                 print("Invalid choice. Try again.")
-
     @staticmethod
     def load_reservations_from_logs(all_assets):
         """
         Parse the usage_logs.json and return a list of active Reservation objects.
-        Now correctly handles cases where items are only listed in 'consumables'.
+        Handles consumables as either a dict (old logs) or a list (new logs).
         """
         log = Log()
         logs = log.load_logs()
-
         reservations = []
 
         for entry in logs:
-            if entry.get("log_type") == "Reservation":
-                # Check if this reservation was later cancelled
-                cancelled = any(
-                    cancel.get("log_type") == "Cancellation"
-                    and cancel.get("canceled_reservation_owner")
-                    == entry.get("reservation_owner")
-                    and cancel.get("start_time") == entry.get("start_time")
-                    and cancel.get("end_time") == entry.get("end_time")
-                    for cancel in logs
-                )
-                if cancelled:
-                    continue  # Skip cancelled reservations
+            if entry.get("log_type") != "Reservation":
+                continue
 
-                # Parse start/end datetime
-                start_dt = datetime.strptime(
-                    entry.get("start_time"), "%Y-%m-%d %H:%M:%S"
-                )
-                end_dt = datetime.strptime(entry.get("end_time"), "%Y-%m-%d %H:%M:%S")
+            # Skip cancelled reservations
+            cancelled = any(
+                cancel.get("log_type") == "Cancellation"
+                and cancel.get("canceled_reservation_owner") == entry.get("reservation_owner")
+                and cancel.get("start_time") == entry.get("start_time")
+                and cancel.get("end_time") == entry.get("end_time")
+                for cancel in logs
+            )
+            if cancelled:
+                continue
 
-                # Create a new Reservation object
-                res = Reservation(entry.get("reservation_owner"), start_dt, end_dt)
+            start_dt = datetime.strptime(entry.get("start_time"), "%Y-%m-%d %H:%M:%S")
+            end_dt = datetime.strptime(entry.get("end_time"), "%Y-%m-%d %H:%M:%S")
 
-                # Store consumable quantities
-                res.consumable_quantities = entry.get("consumables", {})
+            res = Reservation(entry.get("reservation_owner"), start_dt, end_dt)
 
-                # --- FIX: Combine assets list AND consumable keys ---
-                asset_names = entry.get("assets", [])
-                consumable_names = list(res.consumable_quantities.keys())
+            # Resolve booked assets
+            asset_names = entry.get("assets", [])
+            booked_assets = []
+            for name in asset_names:
+                found = Asset.get_booked_asset(all_assets, name)
+                if found:
+                    booked_assets.append(found)
+            res.booked_assets = booked_assets
 
-                # Use a set to avoid duplicates if an item appears in both
-                all_names_to_lookup = list(set(asset_names + consumable_names))
+            # Resolve consumable quantities
+            consumables = entry.get("consumables", {})
+            quantities_list = []
 
-                real_asset_objects = []
+            if isinstance(consumables, dict):
+                # Old format: dict of asset_name -> quantity
+                for asset in booked_assets:
+                    qty = consumables.get(asset.get_asset_name(), 0)
+                    quantities_list.append(qty)
+            elif isinstance(consumables, list):
+                # New format: list aligned with booked_assets
+                quantities_list = consumables[:len(booked_assets)]  # ensure no out-of-range
+            else:
+                # Fallback: zero quantities
+                quantities_list = [0] * len(booked_assets)
 
-                for name in all_names_to_lookup:
-                    # Use the Asset class to find the real object by name
-                    found_asset = Asset.get_booked_asset(all_assets, name)
-                    if found_asset:
-                        real_asset_objects.append(found_asset)
+            res.consumable_quantities = quantities_list
 
-                res.booked_assets = real_asset_objects
-
-                reservations.append(res)
+            reservations.append(res)
 
         return reservations

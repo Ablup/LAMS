@@ -187,26 +187,21 @@ class Asset:
                     break  # <<< FIX: prevents index overflow
 
         save_asset_to_JSON(assets)
-    @staticmethod
-    # Remove a reservation end datetime when reservation is canceled
+# Remove a reservation end datetime when reservation is canceled
     def remove_reservation_end(self, reservation_end):
-            if hasattr(self, 'reservation_end_datetimes'):
-                if reservation_end in self.reservation_end_datetimes:
-                    self.reservation_end_datetimes.remove(reservation_end)
-                # If no more active reservations, set status back to Available
-                if not self.reservation_end_datetimes and self.asset_type != "Consumable":
-                    self.update_status("Available")
-    
-        # Restore consumable quantity when a reservation is canceled
-    def restore_quantity(self, quantity):
-                self.asset_quantity += quantity
-                if self.get_status()=="Reserved" and self.get_quantity()>0:
-                    self.update_status("Available")
-                if self.asset_quantity > self.asset_threshold:
-                    # Optionally reset alerts or status
-                    pass
-    
+        if hasattr(self, 'reservation_end_datetimes'):
+            if reservation_end in self.reservation_end_datetimes:
+                self.reservation_end_datetimes.remove(reservation_end)
 
+    # Restore consumable quantity when a reservation is canceled
+    def restore_quantity(self, quantity):
+        self.asset_quantity += quantity
+
+        if self.get_status() == "Reserved" and int(self.get_quantity()) > 0:
+            self.update_status("Available")
+
+        if self.asset_quantity > self.asset_threshold:
+            pass
     #Methods:
 
 
