@@ -204,32 +204,33 @@ class Asset:
     @staticmethod
     def asset_reservation_date_checker(booked_assets, start_datetime):
         for a in booked_assets:
-            for t in a.get_end_datetimes():
-                if t > start_datetime.strftime("%Y-%m-%d %H:%M:%S"):
-                    return False
-        return True
-
+            if a.get_status()=="Out of Service" or a.get_status=="Reserved":
+                return False
+        return True 
+        
     @staticmethod
-    def change_status_and_end_datetimes(
-        assets, booked_assets, end_datetime, quantities_list
-    ):
-        consumable_idx = 0
-        for booked in booked_assets:
-            # Find the original asset in the main list
-            for original in assets:
-                if original.get_asset_id() == booked.get_asset_id():
-                    if original.get_type() == "Consumable":
-                        original.subtract_quantity(quantities_list[consumable_idx])
-                        consumable_idx += 1
-                        if original.is_low_stock():
-                            alerter.send_low_alert(original.get_asset_name())
-                    else:
-                        original.update_status("Reserved")
-                        original.set_reservation_end(
-                            end_datetime.strftime("%Y-%m-%d %H:%M:%S")
-                        )
-        save_asset_to_JSON(assets)
+    def change_status_and_end_datetimes(assets, booked_assets, end_datetime, quantities_list):
+       quantity_idx = 0
 
+        for a in booked_assets:
+            for b in assets:
+                if b.get_asset_name() == a.get_asset_name():
+
+                    b.set_reservation_end(end_datetime.strftime("%Y-%m-%d %H:%M:%S"))
+
+                    # restore correctly
+                    b.restore_quantity(-quantities_list[quantity_idx])
+
+                    quantity_idx += 1
+
+                    b.is_low_stock()
+
+                    if b.get_quantity() == "0":
+                        b.update_status("Reserved")
+
+                    break  # <<< FIX: prevents index overflow
+
+        save_asset_to_JSON(assets)
 
 # ---- [Management Functions] ----
 
