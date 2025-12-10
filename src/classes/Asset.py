@@ -161,15 +161,20 @@ class Asset:
         return changed      
 
     def restore_quantity(self, quantity):
-        if self.asset_type == "Consumable":
-            self.asset_quantity += quantity
+        self.asset_quantity += quantity
+
+        if self.get_status() == "Reserved" and int(self.get_quantity()) > 0:
+            self.update_status("Available")
+
+        if self.asset_quantity > self.asset_threshold:
+            pass
 
     def remove_reservation_end(self, reservation_end):
-        if reservation_end in self.reservation_end_datetimes:
-            self.reservation_end_datetimes.remove(reservation_end)
-            # If no active reservations and not consumable, auto-release
-            if not self.reservation_end_datetimes and self.asset_type != "Consumable":
-                self.update_status("Available")
+         def remove_reservation_end(self, reservation_end):
+        if hasattr(self, 'reservation_end_datetimes'):
+            if reservation_end in self.reservation_end_datetimes:
+                self.reservation_end_datetimes.remove(reservation_end)
+
 
     # --- Static Helpers ---
     @staticmethod
